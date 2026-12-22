@@ -1,3 +1,5 @@
+import { useId } from 'react'
+
 // Inline stroke icons. All decorative: the button around them carries the label.
 
 function Icon({ size = 16, strokeWidth = 2, children }) {
@@ -18,25 +20,37 @@ function Icon({ size = 16, strokeWidth = 2, children }) {
   )
 }
 
-// An A4 sheet (14 × 19.8 = 210:297) under a drafting dimension line, like the "210 mm" line over the preview.
-export const LogoIcon = ({ size = 28 }) => (
-  <svg
-    aria-hidden="true"
-    width={size}
-    height={size}
-    viewBox="0 0 28 28"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.5"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    <path d="M7 1.5v3M21 1.5v3M7 3h14M9.2 1.8 7 3l2.2 1.2M18.8 1.8 21 3l-2.2 1.2" />
-    <rect x="7" y="7" width="14" height="19.8" strokeLinecap="butt" />
-    <path d="M10 11h5" strokeWidth="2.25" />
-    <path d="M10 13.5h8M10 17h8M10 20h5.5" strokeWidth="1" />
-  </svg>
-)
+// The app mark, drawn like public/favicon.svg (keep the two in step): an A4
+// sheet (210:297) with a folded corner under a "210 mm" dimension line. The
+// text lines are cut out of the sheet, so the header shows through them. The
+// sheet is in the text colour (--ink via currentColor), the dimension line
+// and fold in --accent, so it follows the theme.
+export function LogoIcon({ size = 28 }) {
+  // useId can contain ':' and other characters that break url(#…).
+  const mask = `logo-lines-${useId().replace(/[^\w-]/g, '')}`
+  return (
+    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 32 32" className="logo-icon">
+      <defs>
+        <mask id={mask}>
+          <rect width="32" height="32" fill="#fff" />
+          <g fill="#000">
+            <rect x="11" y="15" width="7" height="2.6" rx="0.6" />
+            <rect x="11" y="20" width="10" height="1.8" rx="0.6" />
+            <rect x="11" y="23.8" width="10" height="1.8" rx="0.6" />
+            <rect x="11" y="27.6" width="6.5" height="1.8" rx="0.6" />
+          </g>
+        </mask>
+      </defs>
+      <g stroke="var(--accent)" strokeWidth="1.6" strokeLinecap="round">
+        <path d="M8.5 1.5v5.5M23.5 1.5v5.5" />
+        <path d="M12 4.25h8" />
+      </g>
+      <path fill="var(--accent)" d="M8.5 4.25 12.5 2v4.5zM23.5 4.25 19.5 2v4.5z" />
+      <path fill="currentColor" mask={`url(#${mask})`} d="M8.5 10.3h10l5 5v16.2h-15z" />
+      <path fill="var(--accent)" d="M18.5 10.3v5h5z" />
+    </svg>
+  )
+}
 
 export const SunIcon = (props) => (
   <Icon {...props}>

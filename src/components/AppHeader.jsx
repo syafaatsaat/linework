@@ -14,7 +14,7 @@ export default function AppHeader({ theme, onToggleTheme, onReset, importCv, onE
       <h1 className="sr-only">Linework CV builder</h1>
       <div className="app-header-inner">
         <div className="logo">
-          <LogoIcon />
+          <LogoIcon size={32} />
           <span className="logo-text">linework<span className="logo-accent">/cv</span></span>
         </div>
         <div className="header-actions">
