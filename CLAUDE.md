@@ -80,7 +80,7 @@ A "Compact layout" checkbox under the preview (desktop: below the page nav; mobi
 
 - Stored as `compact` in the saved CV (reducer action `setCompact`), so it's kept after reload, in backups and in a DOCX's embedded data. Reset turns it off.
 - Applied by the `cv--compact` class on the preview sheet and both hidden flow elements (probe and flow), so pagination measures the compact layout. `usePagination(blocks, compact)` re-measures on change.
-- Print uses a named page (`@page cv-compact`, `page: cv-compact` on the flow) for its margins. DOCX sizes come from `LAYOUTS` in `docx.js`. Keep the CSS, `@page` rule and `LAYOUTS` in step.
+- The margins are the `--page-margin-*` variables on `.cv--compact`, which the sheet, probe and print pages all read. DOCX sizes come from `LAYOUTS` in `docx.js`. Keep the CSS and `LAYOUTS` in step. Don't use a named `@page` for compact: a change of page name forces a page break, which printed blank pages around the CV.
 - The 3+ page warning suggests Compact layout when it's off.
 
 ## Preview and pagination
@@ -92,7 +92,8 @@ A "Compact layout" checkbox under the preview (desktop: below the page nav; mobi
   - Re-measure on resize, data change and `document.fonts.ready`.
 - Below the sheet: `‹ Prev` · `Page X of Y` · `Next ›`, with the end buttons disabled.
 - Warn at 3+ pages: "N pages. Most recruiters expect 1–2: trim older roles or bullets, or try Compact layout." (the last clause only when compact is off).
-- Print CSS uses the same rules: `@page { size: A4; margin: 16mm 18mm }` (12mm 14mm when compact), `break-inside: avoid` on entries and `break-after: avoid` on headings. Hide all app UI when printing.
+- Printing uses the paginator's own pages: `CvFlow` renders a hidden `.cv-print` copy with one `.cv-print-page` per preview page (`break-after: page`), so the PDF breaks exactly where the preview does. `@page { size: A4; margin: 0 }`, and each page's padding (top and sides, from `--page-margin-*`) is the margin. A zero `@page` margin leaves the browser no room for its own header and footer (date, title, URL, page numbers), so they never print, even with the dialog's "Headers and footers" ticked. `break-inside: avoid` on entries and `break-after: avoid` on headings stay as a fallback. Hide all app UI when printing.
+- Measuring reads `.cv-flow [data-blk]` only, never the print pages.
 
 ## Parser view
 

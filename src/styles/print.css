@@ -9,7 +9,7 @@
     display: none !important;
   }
 
-  /* Only the CV flow prints. Hiding the whole layout, not just its controls,
+  /* Only the CV's print copy prints. Hiding the whole layout, not just its controls,
      stops its padding and the mobile shell's full-screen height from pushing
      the CV down the page or adding a blank page. */
   #root > :not(.cv-flow-clip) {

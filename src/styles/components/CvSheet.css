@@ -15,7 +15,8 @@
   line-height: 1.45;
   color-scheme: light;
 
-  /* Must match the @page margins below (@page can't read custom properties). */
+  /* Page margins: the preview sheet's padding, the probe's page height and
+     each printed page's padding. Must match MARGIN/LAYOUTS in docx.js. */
   --page-margin-y: 16mm;
   --page-margin-x: 18mm;
 }
@@ -183,7 +184,7 @@
 
 /* Compact layout (CompactToggle): smaller type, tighter spacing and
    narrower margins, to fit more on a page. Same template, same rules.
-   The margins must match @page cv-compact below and LAYOUTS in docx.js. */
+   The margins must match LAYOUTS.compact in docx.js. */
 .cv--compact {
   font-size: 12px;
   line-height: 1.35;
@@ -229,22 +230,21 @@
   padding-left: 16px;
 }
 
-/* ---------- Print: only the flow prints, and the browser paginates ---------- */
+/* ---------- Print: the paged copy prints, one A4 page per .cv-print-page ---------- */
+
+/* Off screen it's not needed; the measuring flow is enough. */
+.cv-print {
+  display: none;
+}
 
 @media print {
+  /* No @page margins, so the browser has no room for its own header and
+     footer. The CV's margins are padding on each page instead (top and
+     sides only: the paginator already leaves the bottom margin free, and
+     padding there could push a rounding error onto a blank extra page). */
   @page {
     size: A4;
-    margin: 16mm 18mm;
-  }
-
-  /* Compact layout prints on a named page with its narrower margins. */
-  @page cv-compact {
-    size: A4;
-    margin: 12mm 14mm;
-  }
-
-  .cv-flow.cv--compact {
-    page: cv-compact;
+    margin: 0;
   }
 
   .cv-flow-clip {
@@ -253,15 +253,26 @@
     visibility: visible;
   }
 
-  .cv-page-probe {
+  .cv-page-probe,
+  .cv-flow {
     display: none;
   }
 
-  /* Block layout fragments across printed pages more reliably than flex. */
-  .cv-flow {
+  .cv-print {
     display: block;
-    width: auto;
-    padding: 0;
+  }
+
+  .cv-print-page {
+    display: block;
+    padding: var(--page-margin-y) var(--page-margin-x) 0;
+    break-after: page;
+    /* A block taller than a page spills over; keep the margins on the
+       continuation too. */
+    box-decoration-break: clone;
+  }
+
+  .cv-print-page:last-child {
+    break-after: auto;
   }
 
   .cv-block {

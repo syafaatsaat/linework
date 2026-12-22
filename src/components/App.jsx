@@ -114,7 +114,7 @@ export default function App() {
           focusAfterRender(() => document.querySelector('.panel-title'))
         }}
       />
-      <CvFlow blocks={blocks} flowRef={flowRef} compact={compact} />
+      <CvFlow blocks={blocks} pages={pages} flowRef={flowRef} compact={compact} />
     </>
   )
 }

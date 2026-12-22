@@ -15,7 +15,7 @@ export function usePagination(blocks, compact = false) {
     const probe = root?.querySelector('.cv-page-probe')
     if (!probe) return
 
-    const heights = Array.from(root.querySelectorAll('[data-blk]'), (el) => el.offsetHeight)
+    const heights = Array.from(root.querySelectorAll('.cv-flow [data-blk]'), (el) => el.offsetHeight)
     const next = paginate(blocks, heights, probe.offsetHeight)
 
     setPages((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next))
