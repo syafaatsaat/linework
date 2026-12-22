@@ -1,17 +1,37 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 28 28" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <!-- An A4 sheet (210:297) under a "210 mm" dimension line, on a transparent
+       background. The text lines are cut out of the sheet, so they show the
+       tab behind them. Colours follow the theme tokens (ink, accent). -->
   <style>
-    .bg { fill: #F4F7FB; }
-    .ink { stroke: #0B2A5B; }
+    .ink { fill: #0B2A5B; }
+    .accent { fill: #1E5BB8; }
+    .accent-line { stroke: #1E5BB8; }
     @media (prefers-color-scheme: dark) {
-      .bg { fill: #0A1424; }
-      .ink { stroke: #DCE7F7; }
+      .ink { fill: #DCE7F7; }
+      .accent { fill: #7FAEF5; }
+      .accent-line { stroke: #7FAEF5; }
     }
   </style>
-  <rect class="bg" width="28" height="28" rx="4" />
-  <g class="ink" stroke-width="2">
-    <path d="M7 1.5v3M21 1.5v3M7 3h14M9.2 1.8 7 3l2.2 1.2M18.8 1.8 21 3l-2.2 1.2" />
-    <rect x="7" y="7" width="14" height="19.8" stroke-linecap="butt" />
-    <path d="M10 11h5" stroke-width="2.5" />
-    <path d="M10 14h8M10 18h6" stroke-width="1.5" />
+  <defs>
+    <mask id="lines">
+      <rect width="32" height="32" fill="#fff" />
+      <g fill="#000">
+        <rect x="11" y="15" width="7" height="2.6" rx="0.6" />
+        <rect x="11" y="20" width="10" height="1.8" rx="0.6" />
+        <rect x="11" y="23.8" width="10" height="1.8" rx="0.6" />
+        <rect x="11" y="27.6" width="6.5" height="1.8" rx="0.6" />
+      </g>
+    </mask>
+  </defs>
+
+  <!-- Dimension line: extension ticks, rule and filled arrowheads. -->
+  <g class="accent-line" stroke-width="1.6" stroke-linecap="round">
+    <path d="M8.5 1.5v5.5M23.5 1.5v5.5" />
+    <path d="M12 4.25h8" />
   </g>
+  <path class="accent" d="M8.5 4.25 12.5 2v4.5zM23.5 4.25 19.5 2v4.5z" />
+
+  <!-- The sheet, with its top-right corner folded over. -->
+  <path class="ink" mask="url(#lines)" d="M8.5 10.3h10l5 5v16.2h-15z" />
+  <path class="accent" d="M18.5 10.3v5h5z" />
 </svg>
