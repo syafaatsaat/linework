@@ -31,6 +31,10 @@
   font-weight: 700;
 }
 
+.export-note {
+  font-size: 11px;
+}
+
 .export-error {
   margin: 0;
   font-size: 13px;

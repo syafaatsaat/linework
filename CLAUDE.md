@@ -110,6 +110,7 @@ A "Job match" toggle beside "Parser view" swaps the sheet for a panel where you 
 ## Export
 
 - **PDF:** `window.print()` (switch off parser view first). Suggested file name: `First_Last_CV.pdf`.
+  - A note under Export PDF (desktop: below the split button; mobile: in the PDF choice) says "Pick “Save as PDF” in the print dialog". PDF printers such as Windows' "Microsoft Print to PDF" draw text as shapes, so the PDF has no text for an ATS or Import to read. Import names that printer when it reads such a file (Producer "Microsoft: Print To PDF").
 - **DOCX:** built with the `docx` package from the same block list. Use real Word headings and bullet lists, a single column and no tables. File name: `First_Last_CV.docx`.
 - **Desktop:** a split button `[Export PDF][DOCX]` in the header. **Mobile:** an "Export" button opens a bottom sheet with two large choices (PDF: "Best for most applications"; DOCX: "For job portals that ask for a Word file").
 - Known limitation: on iOS, print-to-PDF takes several taps. If mobile users matter, add a server-side PDF route later (headless Chromium rendering the same view).

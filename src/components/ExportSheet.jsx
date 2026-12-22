@@ -15,6 +15,8 @@ export default function ExportSheet({ pageCount, onPdf, onDocx }) {
             PDF · {pageCount} {pageCount === 1 ? 'page' : 'pages'}
           </span>
           <span className="export-choice-sub">Best for most applications and emailing</span>
+          {/* PDF printers such as Microsoft Print to PDF save text as shapes, which ATS can't read. */}
+          <span className="export-choice-sub">Pick “Save as PDF” in the print dialog</span>
         </span>
       </button>
       <button type="button" className="export-choice" onClick={docx.run} disabled={docx.busy} aria-busy={docx.busy}>

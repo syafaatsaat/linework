@@ -116,6 +116,18 @@ describe('parseCv', () => {
     expect(result.notes).toContain("Skipped sections Linework doesn't have: Hobbies.")
   })
 
+  it('reads a long name from a PDF, picked by its larger text', () => {
+    const line = (text, size) => ({ text, parts: [text], bullet: false, size })
+    const result = parseCv([
+      line('Muhammad Nur Syafaat Bin Mohamed Saat', 22),
+      line('muhammad@example.com | +65 9123 4567 | Singapore', 12),
+      line('Summary', 14),
+      line('Aspiring web developer with hands-on experience.', 13),
+    ])
+    expect(result.data.committed.general[0].name).toBe('Muhammad Nur Syafaat Bin Mohamed Saat')
+    expect(result.notes.join(' ')).not.toMatch(/name/)
+  })
+
   it('notes missing contact details', () => {
     const result = parseCv([{ text: 'Sam Lee', parts: ['Sam Lee'], bullet: false, title: true }])
     expect(result.notes).toContain("Couldn't find your email, phone. Add them in General.")

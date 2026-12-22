@@ -26,6 +26,7 @@ export async function readCvFile(file) {
   const buffer = await file.arrayBuffer()
 
   let lines
+  let producer = ''
   if (kind === 'docx') {
     let docx
     try {
@@ -39,7 +40,7 @@ export async function readCvFile(file) {
   } else {
     const { readPdf } = await import('./readPdf.js')
     try {
-      lines = await readPdf(buffer)
+      ;({ lines, producer } = await readPdf(buffer))
     } catch (error) {
       console.error(error)
       if (error?.name === 'PasswordException') throw new ImportError('That PDF is password-protected. Remove the password and try again.')
@@ -47,14 +48,19 @@ export async function readCvFile(file) {
     }
   }
 
-  if (!lines.some((line) => /[a-z]{2}/i.test(line.text))) {
-    throw new ImportError(
-      kind === 'pdf'
-        ? 'No text found in that PDF. It may be a scanned image, which Linework can’t read. Try the Word version instead.'
-        : 'No text found in that file.',
-    )
-  }
+  if (!lines.some((line) => /[a-z]{2}/i.test(line.text))) throw new ImportError(noTextMessage(kind, producer))
   return { ...parseCv(lines), exact: false }
+}
+
+// Windows' "Microsoft Print to PDF" printer draws text as shapes, so its PDFs
+// have no text layer (Producer "Microsoft: Print To PDF"). Chrome's own
+// "Save as PDF" destination keeps the text.
+function noTextMessage(kind, producer) {
+  if (kind !== 'pdf') return 'No text found in that file.'
+  if (/microsoft:? print to pdf/i.test(producer)) {
+    return 'That PDF was made with Microsoft Print to PDF, which saves text as shapes that can’t be read. Export the PDF again and choose “Save as PDF” as the destination in the print dialog.'
+  }
+  return 'No text found in that PDF. It may be a scanned image, which Linework can’t read. Try the Word version instead.'
 }
 
 // A Linework backup restores exactly, including sections still flagged for checking.

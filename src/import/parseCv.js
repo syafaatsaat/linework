@@ -113,10 +113,12 @@ function parseHeader(lines, notes) {
   const row = { name: '', email: '', phone: '', country: '', linkedin: '', github: '', portfolio: '', summary: '' }
   const isContact = (l) => EMAIL.test(l.text) || PHONE.test(l.text) || /linkedin\.com|https?:\/\/|www\./i.test(l.text)
 
+  // The largest short line. Up to 8 words, so long names fit
+  // ("Muhammad Nur Syafaat Bin Mohamed Saat"); a sentence is longer and smaller.
   const nameLine =
     lines.find((l) => l.title) ??
     [...lines]
-      .filter((l) => !isContact(l) && words(l.text) <= 5)
+      .filter((l) => !isContact(l) && words(l.text) <= 8)
       .sort((a, b) => (b.size ?? 0) - (a.size ?? 0))[0]
   row.name = fixCaps(nameLine?.text.trim() ?? '')
 

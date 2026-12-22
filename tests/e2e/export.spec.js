@@ -102,3 +102,40 @@ test('import rejects unsupported files with a message', async ({ page }) => {
   const dialog = await importFile(page, { name: 'cv.doc', mimeType: 'application/msword', buffer: Buffer.from('x') })
   await expect(dialog).toContainText('Old Word (.doc) files can’t be read.')
 })
+
+// A one-page PDF with no text layer (a filled shape only), like a scan or a
+// "Microsoft Print to PDF" print, which draws every glyph as a shape.
+function shapesOnlyPdf(producer) {
+  const content = '0 0 0 rg 72 700 200 20 re f'
+  const objects = [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R >>',
+    `<< /Length ${content.length} >>\nstream\n${content}\nendstream`,
+    `<< /Producer (${producer}) >>`,
+  ]
+  let pdf = '%PDF-1.7\n'
+  const offsets = objects.map((body, i) => {
+    const offset = pdf.length
+    pdf += `${i + 1} 0 obj\n${body}\nendobj\n`
+    return offset
+  })
+  const xref = pdf.length
+  pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`
+  pdf += offsets.map((o) => `${String(o).padStart(10, '0')} 00000 n \n`).join('')
+  pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R /Info 5 0 R >>\nstartxref\n${xref}\n%%EOF\n`
+  return Buffer.from(pdf, 'latin1')
+}
+
+test('import explains a PDF with no text, naming Microsoft Print to PDF when it made the file', async ({ page }) => {
+  const pdf = (producer) => ({ name: 'cv.pdf', mimeType: 'application/pdf', buffer: shapesOnlyPdf(producer) })
+
+  let dialog = await importFile(page, pdf('Microsoft: Print To PDF'))
+  await expect(dialog).toContainText('made with Microsoft Print to PDF')
+  await expect(dialog).toContainText('choose “Save as PDF”')
+  await dialog.getByRole('button').first().click()
+  await expect(dialog).toBeHidden()
+
+  dialog = await importFile(page, pdf('Some Scanner'))
+  await expect(dialog).toContainText('No text found in that PDF. It may be a scanned image')
+})
