@@ -44,6 +44,7 @@ export function useCv() {
       move: (key, to) => dispatch({ type: 'move', key, to }),
       reset: () => dispatch({ type: 'reset' }),
       importCv: (data) => dispatch({ type: 'import', data }),
+      setCompact: (value) => dispatch({ type: 'setCompact', value }),
       markReviewed: (key) => dispatch({ type: 'markReviewed', key }),
       undo: () => dispatch({ type: 'undo' }),
       dismissUndo: () => dispatch({ type: 'dismissUndo' }),

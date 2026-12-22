@@ -12,7 +12,7 @@ describe('buildBlocks', () => {
       kind: 'header',
       name: 'Ada Tan',
       contact: 'ada@example.com | +65 8123 4567 | Singapore',
-      links: 'linkedin.com/in/adatan | adatan.dev',
+      links: 'linkedin.com/in/adatan | github.com/adatan | adatan.dev',
     })
   })
 
@@ -27,7 +27,7 @@ describe('buildBlocks', () => {
   })
 
   it('leaves out blank optional fields and empty sections', () => {
-    const general = { ...sample.committed.general[0], country: '', linkedin: '', portfolio: '', summary: '' }
+    const general = { ...sample.committed.general[0], country: '', linkedin: '', github: '', portfolio: '', summary: '' }
     const sparse = buildBlocks({ order: sample.order, committed: { ...sample.committed, general: [general], projects: [] } })
     expect(sparse[0].contact).toBe('ada@example.com | +65 8123 4567')
     expect(sparse[0].links).toBe('')
@@ -38,6 +38,17 @@ describe('buildBlocks', () => {
     const empty = buildBlocks({ order: ['general'], committed: { general: [] } })
     expect(empty).toHaveLength(1)
     expect(empty[0].name).toBe('[Your name]')
+  })
+
+  it('puts a project link on the title line, where dates go elsewhere', () => {
+    const project = blocks.find((b) => b.id === 'item-projects-0')
+    expect(project).toMatchObject({ primary: 'Linework', meta: 'github.com/ada/linework', secondary: '' })
+  })
+
+  it('shows any of LinkedIn, GitHub and portfolio, in that order', () => {
+    const general = { ...sample.committed.general[0], linkedin: '', portfolio: '' }
+    const only = buildBlocks({ order: sample.order, committed: { ...sample.committed, general: [general] } })
+    expect(only[0].links).toBe('github.com/adatan')
   })
 
   it('turns responsibilities into clean bullets and dates into one format', () => {
@@ -70,7 +81,7 @@ describe('blocksToText (parser view)', () => {
     expect(blocksToText(buildBlocks(sample))).toMatchInlineSnapshot(`
       "Ada Tan
       ada@example.com | +65 8123 4567 | Singapore
-      linkedin.com/in/adatan | adatan.dev
+      linkedin.com/in/adatan | github.com/adatan | adatan.dev
 
       Summary
       Frontend engineer with six years of experience building accessible web apps in React.
@@ -95,8 +106,7 @@ describe('blocksToText (parser view)', () => {
       National University of Singapore
 
       Projects
-      Linework
-      github.com/ada/linework
+      Linework | github.com/ada/linework
       A CV builder."
     `)
   })

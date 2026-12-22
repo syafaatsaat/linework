@@ -10,6 +10,7 @@ Linework is a CV builder that runs entirely in your browser. You fill in each se
 
 - **ATS-friendly output:** a single-column layout with standard headings and real text (not an image), as a PDF or DOCX.
 - **Live A4 preview** with page breaks that never split an entry, plus a **parser view** showing the plain text an ATS would extract.
+- **Compact layout:** smaller text, spacing and margins to fit more on a page, in the preview, PDF and DOCX alike.
 - **Job match:** paste a job ad to see which of its key terms your CV already uses and which are missing.
 - **Writing hints** on bullet points: weak openings, missing numbers, overly long lines, repeated verbs.
 - **Sections:** General, Skills, Work Experience and Education, plus optional Projects, Certifications, Languages, Volunteer Experience, Awards and Publications. Reorder sections by dragging, and reorder the entries within them.

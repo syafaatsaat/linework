@@ -1,0 +1,37 @@
+/* CompactToggle component. */
+
+.compact-toggle {
+  /* Never shrink inside the scrolling mobile preview column. */
+  flex: none;
+  width: 100%;
+  max-width: 620px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 12px;
+}
+
+/* The whole label is the 44px tap target. */
+.compact-toggle-label {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.compact-toggle-label input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.compact-toggle-hint {
+  font-size: 11px;
+}

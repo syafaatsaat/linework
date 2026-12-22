@@ -182,7 +182,7 @@ test.describe('sections and preview', () => {
     const counter = page.locator('.page-count')
     await expect(counter).toHaveText(/Page 1 of [3-9]/)
     const total = Number((await counter.textContent()).match(/of (\d+)/)[1])
-    await expect(page.locator('.page-warn')).toHaveText(`${total} pages. Most recruiters expect 1–2: trim older roles or bullets.`)
+    await expect(page.locator('.page-warn')).toHaveText(`${total} pages. Most recruiters expect 1–2: trim older roles or bullets, or try Compact layout.`)
     await expect(page.getByRole('button', { name: 'Prev', exact: true })).toBeDisabled()
 
     // Each block appears on exactly one page, and no page ends on a heading.

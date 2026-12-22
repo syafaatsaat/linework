@@ -40,6 +40,7 @@ describe('parseCv', () => {
       phone: '+65 8123 4567',
       country: 'Singapore',
       linkedin: 'linkedin.com/in/adatan',
+      github: 'github.com/adatan',
       portfolio: 'adatan.dev',
       summary: sample.committed.general[0].summary,
     })

@@ -24,6 +24,7 @@
 @import './components/DimensionLine.css';
 @import './components/PageNav.css';
 @import './components/PageWarning.css';
+@import './components/CompactToggle.css';
 @import './components/ParserView.css';
 @import './components/JobMatch.css';
 @import './components/MobileLayout.css';

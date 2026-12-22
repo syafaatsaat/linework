@@ -97,6 +97,16 @@ for (const view of ['edit', 'preview']) {
   })
 }
 
+test('Compact layout can be switched on under the preview', async ({ page }) => {
+  await open(page, sample)
+  await preview(page).click()
+  const toggle = page.getByLabel('Compact layout')
+  await toggle.scrollIntoViewIfNeeded()
+  await expect(toggle).toBeInViewport()
+  await toggle.check()
+  await expect(sheet(page)).toHaveClass(/cv--compact/)
+})
+
 test('the Sections sheet has Back up CV', async ({ page }) => {
   await open(page, sample)
   await page.getByRole('button', { name: 'Sections: reorder or add' }).click()

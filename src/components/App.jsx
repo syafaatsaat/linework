@@ -36,7 +36,8 @@ export default function App() {
   )
 
   const blocks = useMemo(() => buildBlocks(submitted), [submitted])
-  const { flowRef, pages } = usePagination(blocks)
+  const compact = submitted.compact === true
+  const { flowRef, pages } = usePagination(blocks, compact)
   const changed = useChangedBlocks(blocks)
 
   // Clamp rather than reset, so removing content keeps you near where you were.
@@ -71,6 +72,8 @@ export default function App() {
       goToPage: (target) => turnPage(target > page ? 'next' : 'prev', () => setPage(target)),
       mode,
       toggleMode: (next) => setMode(mode === next ? 'sheet' : next),
+      compact,
+      setCompact: actions.setCompact,
     },
     theme: { value: theme, toggle: toggleTheme },
     reset: () => {
@@ -93,7 +96,7 @@ export default function App() {
         flushSync(() => setMode('sheet'))
         printPdf(name)
       },
-      docx: () => exportDocx(blocks, name, { order: submitted.order, committed: submitted.committed }),
+      docx: () => exportDocx(blocks, name, { order: submitted.order, committed: submitted.committed, compact }),
       backup: () => downloadBackup(submitted, name),
     },
   }
@@ -111,7 +114,7 @@ export default function App() {
           focusAfterRender(() => document.querySelector('.panel-title'))
         }}
       />
-      <CvFlow blocks={blocks} flowRef={flowRef} />
+      <CvFlow blocks={blocks} flowRef={flowRef} compact={compact} />
     </>
   )
 }

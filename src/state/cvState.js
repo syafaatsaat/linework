@@ -15,6 +15,8 @@ export const STORAGE_KEY = 'linework:cv:v1'
 //   errors:   what blocked the last submit of the active section (see validateRows)
 //   attempt:  counts blocked submits, so the UI can replay its error animation
 //   submits:  counts successful submits, so the Edit button can confirm one
+//   compact:  tighter CV layout (smaller type, spacing and margins) on the
+//             preview, PDF and DOCX, for fitting more on a page
 //   undo:     { message, snapshot } after a removal, reset or import, or null
 //
 // `committed` is what the preview and exports read. `draft` is what the form
@@ -64,7 +66,7 @@ function sanitizeOrder(order) {
   return ['general', ...merged.filter((key) => key !== 'general')]
 }
 
-// From a saved snapshot or an import ({ order, committed, review? }), or a
+// From a saved snapshot or an import ({ order, committed, review?, compact? }), or a
 // blank CV in the default order when there's none.
 function buildState(saved) {
   const order = sanitizeOrder(saved?.order)
@@ -73,20 +75,21 @@ function buildState(saved) {
   for (const key of order) {
     sections[key] = freshSection(key, sanitizeRows(key, saved?.committed?.[key]), review.includes(key))
   }
-  return { order, active: 'general', sections, errors: [], attempt: 0, submits: 0, undo: null }
+  const compact = saved?.compact === true
+  return { order, active: 'general', sections, compact, errors: [], attempt: 0, submits: 0, undo: null }
 }
 
 export function createInitialState() {
   return buildState(loadJSON(STORAGE_KEY))
 }
 
-// Only committed data, order and review flags persist; unsaved drafts are
+// Only committed data, order, review flags and the layout persist; unsaved drafts are
 // discarded on reload.
 export function toStorage(state) {
   const committed = {}
   for (const key of state.order) committed[key] = state.sections[key].committed
   const review = state.order.filter((key) => state.sections[key].review)
-  return { order: state.order, committed, review }
+  return { order: state.order, committed, review, compact: state.compact === true }
 }
 
 // True when a section's form holds edits that Submit hasn't committed: what
@@ -220,6 +223,9 @@ function reduce(state, action) {
     // Replace the whole CV with imported data ({ order, committed, review }).
     case 'import':
       return buildState(action.data)
+
+    case 'setCompact':
+      return state.compact === action.value ? state : { ...state, compact: action.value }
 
     case 'markReviewed':
       return updateSection(state, action.key, { review: false })

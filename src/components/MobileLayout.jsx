@@ -49,6 +49,8 @@ export default function MobileLayout({ cv, preview, theme, exports, reset, impor
             onPageChange={preview.goToPage}
             mode={preview.mode}
             onToggleMode={preview.toggleMode}
+            compact={preview.compact}
+            onCompactChange={preview.setCompact}
           />
         )}
       </div>

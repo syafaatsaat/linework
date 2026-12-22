@@ -110,7 +110,7 @@ function splitSections(lines) {
 // ---------- Header (name and contact details) ----------
 
 function parseHeader(lines, notes) {
-  const row = { name: '', email: '', phone: '', country: '', linkedin: '', portfolio: '', summary: '' }
+  const row = { name: '', email: '', phone: '', country: '', linkedin: '', github: '', portfolio: '', summary: '' }
   const isContact = (l) => EMAIL.test(l.text) || PHONE.test(l.text) || /linkedin\.com|https?:\/\/|www\./i.test(l.text)
 
   const nameLine =
@@ -126,7 +126,8 @@ function parseHeader(lines, notes) {
   row.phone = contact.replace(EMAIL, ' ').match(PHONE)?.[0].trim() ?? ''
   const urls = contact.replace(new RegExp(EMAIL.source, 'g'), ' ').match(URL) ?? []
   row.linkedin = urls.find((u) => /linkedin\.com/i.test(u)) ?? ''
-  row.portfolio = urls.find((u) => !/linkedin\.com/i.test(u)) ?? ''
+  row.github = urls.find((u) => /github\.com/i.test(u)) ?? ''
+  row.portfolio = urls.find((u) => !/linkedin\.com|github\.com/i.test(u)) ?? ''
 
   // Country: a short plain-word token on a contact line, e.g. "… | Singapore".
   for (const line of contactLines) {

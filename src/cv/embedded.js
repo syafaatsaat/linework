@@ -6,8 +6,8 @@
 const PREFIX = 'linework.v1.'
 const CHUNK = 240
 
-export function toCustomProperties({ order, committed }) {
-  const json = JSON.stringify({ order, committed })
+export function toCustomProperties({ order, committed, compact }) {
+  const json = JSON.stringify(compact ? { order, committed, compact } : { order, committed })
   const chunks = []
   for (let i = 0; i < json.length; i += CHUNK) chunks.push(json.slice(i, i + CHUNK))
   return [

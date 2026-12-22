@@ -20,6 +20,23 @@ describe('embedded data', () => {
   })
 })
 
+describe('compact layout', async () => {
+  const compact = { ...sample, compact: true }
+  const buffer = await Packer.toBuffer(buildDocument(buildBlocks(compact), 'Ada Tan', compact))
+  const zip = await JSZip.loadAsync(buffer)
+  const xml = await zip.file('word/document.xml').async('string')
+
+  it('uses the narrower compact margins (12mm × 14mm) on A4', () => {
+    expect(xml).toMatch(/<w:pgSz w:w="11906" w:h="16838"/)
+    expect(xml).toMatch(/<w:pgMar w:top="680" w:right="794" w:bottom="680" w:left="794"/)
+  })
+
+  it('embeds the setting, so importing the file restores it', () => {
+    const map = Object.fromEntries(toCustomProperties(compact).map((p) => [p.name, p.value]))
+    expect(fromCustomProperties(map)).toEqual({ order: sample.order, committed: sample.committed, compact: true })
+  })
+})
+
 describe('buildDocument', async () => {
   const buffer = await Packer.toBuffer(buildDocument(buildBlocks(sample), 'Ada Tan', sample))
   const zip = await JSZip.loadAsync(buffer)

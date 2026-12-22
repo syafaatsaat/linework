@@ -6,6 +6,7 @@ export const general = {
   phone: '+65 8123 4567',
   country: 'Singapore',
   linkedin: 'https://www.linkedin.com/in/adatan/',
+  github: 'https://github.com/adatan',
   portfolio: 'adatan.dev',
   summary: 'Frontend engineer with six years of experience building accessible web apps in React.',
 }

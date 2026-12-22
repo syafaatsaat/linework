@@ -4,8 +4,9 @@ import { paginate } from './paginate.js'
 // Measures every block in the hidden flow (CvFlow) and packs them into pages.
 // The usable page height comes from CvFlow's probe element, which CSS sizes
 // to A4 minus the print margins, so no visible sheet needs to be mounted —
-// the page count is known even on mobile's Edit view.
-export function usePagination(blocks) {
+// the page count is known even on mobile's Edit view. `compact` changes the
+// flow's type, spacing and the probe's height, so it re-measures too.
+export function usePagination(blocks, compact = false) {
   const flowRef = useRef(null)
   const [pages, setPages] = useState(() => [blocks.map((b) => b.id)])
 
@@ -20,8 +21,8 @@ export function usePagination(blocks) {
     setPages((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next))
   }, [blocks])
 
-  // Data change: measure before paint so the sheet never flashes overflow.
-  useLayoutEffect(measure, [measure])
+  // Data or layout change: measure before paint so the sheet never flashes overflow.
+  useLayoutEffect(measure, [measure, compact])
 
   // The flow is a fixed A4 width, so window resizes don't rewrap it, but
   // anything that does change its height (text zoom, minimum font size

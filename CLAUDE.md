@@ -28,7 +28,7 @@ Each section has two states: **editing** (form inputs) and **submitted** (read-o
 
 | Key | Label on CV | Required | Fields |
 |---|---|---|---|
-| `general` | (CV header + "Summary") | Always present, pinned first | name*, email*, phone*, country, linkedin, portfolio, summary (max 400 chars) |
+| `general` | (CV header + "Summary") | Always present, pinned first | name*, email*, phone*, country, linkedin, github, portfolio, summary (max 400 chars) |
 | `skills` | Skills | Always present | repeatable: category, items (comma-separated) |
 | `exp` | Work Experience | Always present | repeatable: company, position, responsibilities (one per line → bullets), from (month), until (month, blank = "Present") |
 | `edu` | Education | Always present | repeatable: school, titleOfStudy, from, to |
@@ -65,13 +65,23 @@ Bullet fields (Work Experience responsibilities, Volunteer "What you did") show 
 
 - Single column. No tables, columns, icons, images, text boxes, or headers/footers containing content.
 - Standard section headings: "Summary", "Skills", "Work Experience", "Education", "Projects", "Certifications", "Languages", "Volunteer Experience", "Awards", "Publications".
-- Contact line: `email | phone | country`. Links line: `linkedin | portfolio`, shown as visible URLs with `https://` and `www.` removed.
+- Contact line: `email | phone | country`. Links line: `linkedin | github | portfolio`, shown as visible URLs with `https://` and `www.` removed.
+- Projects: the link sits on the title line, right-aligned (it's the item's `meta`, where other sections put dates). In the parser text it reads `Name | link`.
 - Skills: `**Category:** item, item, item`. The category is bold; the skills are plain comma-separated text. Not chips or tags.
 - Responsibilities: a real `<ul><li>` bullet list, with a leading `-`, `•` or `*` removed from each line.
 - Dates: `Mon YYYY – Mon YYYY` / `– Present`, in one format throughout.
 - No letter-spaced or all-caps-styled headings on the CV (they extract as "E D U C A T I O N").
 - The CV is always black on white, in both site themes. Its template is locked: users can't change fonts, columns or icons on the CV.
 - Font: Hanken Grotesk with an Arial fallback. Body 13px, headings 14px bold with a 1px accent rule underneath.
+
+## Compact layout
+
+A "Compact layout" checkbox under the preview (desktop: below the page nav; mobile: below the sheet) tightens the CV so more fits on a page: body 12px, headings 13px, name 24px, less spacing, and margins of 12mm × 14mm instead of 16mm × 18mm. It's the template's only setting; everything else stays locked.
+
+- Stored as `compact` in the saved CV (reducer action `setCompact`), so it's kept after reload, in backups and in a DOCX's embedded data. Reset turns it off.
+- Applied by the `cv--compact` class on the preview sheet and both hidden flow elements (probe and flow), so pagination measures the compact layout. `usePagination(blocks, compact)` re-measures on change.
+- Print uses a named page (`@page cv-compact`, `page: cv-compact` on the flow) for its margins. DOCX sizes come from `LAYOUTS` in `docx.js`. Keep the CSS, `@page` rule and `LAYOUTS` in step.
+- The 3+ page warning suggests Compact layout when it's off.
 
 ## Preview and pagination
 
@@ -81,8 +91,8 @@ Bullet fields (Work Experience responsibilities, Volunteer "What you did") show 
   - Never leave a heading as the last block on a page (move it to the next page).
   - Re-measure on resize, data change and `document.fonts.ready`.
 - Below the sheet: `‹ Prev` · `Page X of Y` · `Next ›`, with the end buttons disabled.
-- Warn at 3+ pages: "N pages. Most recruiters expect 1–2: trim older roles or bullets."
-- Print CSS uses the same rules: `@page { size: A4; margin: 16mm 18mm }`, `break-inside: avoid` on entries and `break-after: avoid` on headings. Hide all app UI when printing.
+- Warn at 3+ pages: "N pages. Most recruiters expect 1–2: trim older roles or bullets, or try Compact layout." (the last clause only when compact is off).
+- Print CSS uses the same rules: `@page { size: A4; margin: 16mm 18mm }` (12mm 14mm when compact), `break-inside: avoid` on entries and `break-after: avoid` on headings. Hide all app UI when printing.
 
 ## Parser view
 

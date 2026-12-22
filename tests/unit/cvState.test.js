@@ -200,6 +200,25 @@ describe('toStorage', () => {
   })
 })
 
+describe('compact layout', () => {
+  it('is off by default, saved when on, and survives a round trip', () => {
+    expect(run([], sample).compact).toBe(false)
+    const state = run([{ type: 'setCompact', value: true }], sample)
+    expect(toStorage(state).compact).toBe(true)
+    expect(run([], toStorage(state)).compact).toBe(true)
+  })
+
+  it('only accepts a real true from storage, and reset turns it off', () => {
+    expect(run([], { ...sample, compact: 'yes' }).compact).toBe(false)
+    expect(run([{ type: 'setCompact', value: true }, { type: 'reset' }]).compact).toBe(false)
+  })
+
+  it('setting the same value is a no-op', () => {
+    const state = run([], sample)
+    expect(cvReducer(state, { type: 'setCompact', value: false })).toBe(state)
+  })
+})
+
 describe('undo', () => {
   it('restores a removed section, entry or reset CV', () => {
     for (const [action, message] of [

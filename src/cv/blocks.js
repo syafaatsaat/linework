@@ -33,7 +33,7 @@ export function buildBlocks({ order, committed }) {
       kind: 'header',
       name: general.name || '[Your name]',
       contact: joinParts([general.email, general.phone, general.country]),
-      links: joinParts([bareUrl(general.linkedin), bareUrl(general.portfolio)]),
+      links: joinParts([bareUrl(general.linkedin), bareUrl(general.github), bareUrl(general.portfolio)]),
     },
   ]
 

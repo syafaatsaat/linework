@@ -39,7 +39,8 @@ export const SECTION_TYPES = {
       { key: 'phone', label: 'Phone', type: 'tel', half: true, placeholder: '+65 0000 0000', required: true },
       { key: 'country', label: 'Country (optional)', type: 'text', half: true, placeholder: 'e.g. Singapore' },
       { key: 'linkedin', label: 'LinkedIn (optional)', type: 'text', half: true, placeholder: 'linkedin.com/in/you' },
-      { key: 'portfolio', label: 'Portfolio website (optional)', type: 'text', placeholder: 'yourname.dev' },
+      { key: 'github', label: 'GitHub (optional)', type: 'text', half: true, placeholder: 'github.com/you' },
+      { key: 'portfolio', label: 'Portfolio website (optional)', type: 'text', half: true, placeholder: 'yourname.dev' },
       {
         key: 'summary',
         label: 'Summary (optional)',
@@ -51,7 +52,7 @@ export const SECTION_TYPES = {
     view: (r) => ({
       primary: r.name,
       secondary: joinParts([r.email, r.phone, r.country]),
-      meta: joinParts([bareUrl(r.linkedin), bareUrl(r.portfolio)]),
+      meta: joinParts([bareUrl(r.linkedin), bareUrl(r.github), bareUrl(r.portfolio)]),
     }),
   },
 
@@ -125,7 +126,8 @@ export const SECTION_TYPES = {
     ],
     view: (r) => ({
       primary: r.name || '[Project name]',
-      secondary: bareUrl(r.link),
+      // In the title row, right-aligned like the dates in other sections.
+      meta: bareUrl(r.link),
       body: r.description,
     }),
   },

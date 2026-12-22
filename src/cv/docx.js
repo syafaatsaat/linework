@@ -12,10 +12,22 @@ const twips = (px) => Math.round(px * 15)
 const halfPoints = (px) => Math.round(px * 1.5)
 const mmToTwips = (mm) => Math.round((mm / 25.4) * 1440)
 
-// A4 with the same margins as the print stylesheet.
+// Sizes in CSS px, matching CvSheet.css: the regular layout and the compact
+// one (.cv--compact). Margins are in mm, as in the @page rules.
+const LAYOUTS = {
+  regular: {
+    margin: { y: 16, x: 18 },
+    body: 13, name: 30, contact: 12.5, heading: 14, title: 13.5, meta: 12,
+    headingBefore: 18, headingAfter: 4, itemBefore: 8, firstItemBefore: 6, bulletBefore: 2, contactAfter: 2, nameAfter: 4,
+  },
+  compact: {
+    margin: { y: 12, x: 14 },
+    body: 12, name: 24, contact: 11.5, heading: 13, title: 12.5, meta: 11,
+    headingBefore: 10, headingAfter: 2, itemBefore: 4, firstItemBefore: 3, bulletBefore: 1, contactAfter: 1, nameAfter: 2,
+  },
+}
+
 const PAGE = { width: mmToTwips(210), height: mmToTwips(297) }
-const MARGIN = { y: mmToTwips(16), x: mmToTwips(18) }
-const CONTENT_WIDTH = PAGE.width - 2 * MARGIN.x
 
 const COLOR = { text: '16181D', muted: '3A4250', heading: '0B2A5B', rule: '1E5BB8' }
 
@@ -23,22 +35,24 @@ const COLOR = { text: '16181D', muted: '3A4250', heading: '0B2A5B', rule: '1E5BB
 // fallback the template already names, and renders the same everywhere.
 const FONT = 'Arial'
 
-const styles = {
-  default: {
-    document: { run: { font: FONT, size: halfPoints(13), color: COLOR.text } },
-    title: {
-      run: { font: FONT, size: halfPoints(30), bold: true, color: COLOR.text },
-      paragraph: { spacing: { after: twips(4) } },
-    },
-    heading1: {
-      run: { font: FONT, size: halfPoints(14), bold: true, color: COLOR.heading },
-      paragraph: {
-        spacing: { before: twips(18), after: twips(4) },
-        border: { bottom: { style: BorderStyle.SINGLE, size: 6, color: COLOR.rule, space: 2 } },
-        keepNext: true,
+function stylesFor(L) {
+  return {
+    default: {
+      document: { run: { font: FONT, size: halfPoints(L.body), color: COLOR.text } },
+      title: {
+        run: { font: FONT, size: halfPoints(L.name), bold: true, color: COLOR.text },
+        paragraph: { spacing: { after: twips(L.nameAfter) } },
+      },
+      heading1: {
+        run: { font: FONT, size: halfPoints(L.heading), bold: true, color: COLOR.heading },
+        paragraph: {
+          spacing: { before: twips(L.headingBefore), after: twips(L.headingAfter) },
+          border: { bottom: { style: BorderStyle.SINGLE, size: 6, color: COLOR.rule, space: 2 } },
+          keepNext: true,
+        },
       },
     },
-  },
+  }
 }
 
 // Paragraphs of one entry stay on one page: every paragraph but the last
@@ -49,10 +63,10 @@ function keepTogether(paragraphs) {
   )
 }
 
-function headerParagraphs(block) {
+function headerParagraphs(block, L) {
   const contact = (text) => ({
-    children: [new TextRun({ text, size: halfPoints(12.5), color: COLOR.muted })],
-    spacing: { after: twips(2) },
+    children: [new TextRun({ text, size: halfPoints(L.contact), color: COLOR.muted })],
+    spacing: { after: twips(L.contactAfter) },
   })
   return keepTogether([
     { heading: HeadingLevel.TITLE, children: [new TextRun(block.name)] },
@@ -61,17 +75,18 @@ function headerParagraphs(block) {
   ])
 }
 
-function itemParagraphs(block, isFirstInSection) {
+function itemParagraphs(block, isFirstInSection, L, contentWidth) {
   const { primary, meta, secondary, lead, body, bullets } = block
   const parts = []
 
   if (primary) {
-    // Title left, dates right-aligned with a tab stop: still one line of text.
+    // Title left, dates (or a project's link) right-aligned with a tab stop:
+    // still one line of text.
     parts.push({
-      tabStops: [{ type: TabStopType.RIGHT, position: CONTENT_WIDTH }],
+      tabStops: [{ type: TabStopType.RIGHT, position: contentWidth }],
       children: [
-        new TextRun({ text: primary, bold: true, size: halfPoints(13.5) }),
-        ...(meta ? [new TextRun({ text: `\t${meta}`, size: halfPoints(12), color: COLOR.muted })] : []),
+        new TextRun({ text: primary, bold: true, size: halfPoints(L.title) }),
+        ...(meta ? [new TextRun({ text: `\t${meta}`, size: halfPoints(L.meta), color: COLOR.muted })] : []),
       ],
     })
   }
@@ -82,30 +97,35 @@ function itemParagraphs(block, isFirstInSection) {
   }
   if (body) parts.push({ children: [new TextRun(body)] })
   for (const bullet of bullets) {
-    parts.push({ bullet: { level: 0 }, children: [new TextRun(bullet)], spacing: { before: twips(2) } })
+    parts.push({ bullet: { level: 0 }, children: [new TextRun(bullet)], spacing: { before: twips(L.bulletBefore) } })
   }
 
   if (parts.length) {
-    parts[0] = { ...parts[0], spacing: { ...parts[0].spacing, before: twips(isFirstInSection ? 6 : 8) } }
+    const before = isFirstInSection ? L.firstItemBefore : L.itemBefore
+    parts[0] = { ...parts[0], spacing: { ...parts[0].spacing, before: twips(before) } }
   }
   return keepTogether(parts)
 }
 
-// `data` ({ order, committed }) is embedded as custom properties so Import CV
-// can restore this file exactly; it's invisible in Word and to ATS parsers.
+// `data` ({ order, committed, compact? }) is embedded as custom properties so
+// Import CV can restore this file exactly; it's invisible in Word and to ATS
+// parsers. `data.compact` also picks the compact layout.
 export function buildDocument(blocks, name, data) {
+  const L = data?.compact ? LAYOUTS.compact : LAYOUTS.regular
+  const margin = { y: mmToTwips(L.margin.y), x: mmToTwips(L.margin.x) }
+  const contentWidth = PAGE.width - 2 * margin.x
   const children = []
   let afterHeading = false
 
   for (const block of blocks) {
     if (block.kind === 'header') {
-      children.push(...headerParagraphs(block))
+      children.push(...headerParagraphs(block, L))
     } else if (block.kind === 'heading') {
       children.push(new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun(block.label)] }))
       afterHeading = true
       continue
     } else {
-      children.push(...itemParagraphs(block, afterHeading))
+      children.push(...itemParagraphs(block, afterHeading, L, contentWidth))
     }
     afterHeading = false
   }
@@ -114,13 +134,13 @@ export function buildDocument(blocks, name, data) {
     creator: name || 'Linework',
     title: name ? `${name} CV` : 'CV',
     customProperties: data ? toCustomProperties(data) : [],
-    styles,
+    styles: stylesFor(L),
     sections: [
       {
         properties: {
           page: {
             size: PAGE,
-            margin: { top: MARGIN.y, bottom: MARGIN.y, left: MARGIN.x, right: MARGIN.x },
+            margin: { top: margin.y, bottom: margin.y, left: margin.x, right: margin.x },
           },
         },
         children,

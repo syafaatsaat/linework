@@ -27,6 +27,8 @@ export default function DesktopLayout({ cv, preview, theme, exports, reset, impo
           onPageChange={preview.goToPage}
           mode={preview.mode}
           onToggleMode={preview.toggleMode}
+          compact={preview.compact}
+          onCompactChange={preview.setCompact}
         />
       </div>
     </div>

@@ -181,12 +181,70 @@
   padding-left: 18px;
 }
 
+/* Compact layout (CompactToggle): smaller type, tighter spacing and
+   narrower margins, to fit more on a page. Same template, same rules.
+   The margins must match @page cv-compact below and LAYOUTS in docx.js. */
+.cv--compact {
+  font-size: 12px;
+  line-height: 1.35;
+  --page-margin-y: 12mm;
+  --page-margin-x: 14mm;
+}
+
+.cv--compact .cv-block--heading {
+  padding-top: 10px;
+}
+
+.cv--compact .cv-block--item {
+  padding-top: 4px;
+}
+
+.cv--compact .cv-header {
+  gap: 2px;
+}
+
+.cv--compact .cv-name {
+  font-size: 24px;
+}
+
+.cv--compact .cv-contact {
+  font-size: 11.5px;
+}
+
+.cv--compact .cv-heading {
+  padding-bottom: 2px;
+  font-size: 13px;
+}
+
+.cv--compact .cv-item-title {
+  font-size: 12.5px;
+}
+
+.cv--compact .cv-meta {
+  font-size: 11px;
+}
+
+.cv--compact .cv-bullets {
+  margin-top: 2px;
+  padding-left: 16px;
+}
+
 /* ---------- Print: only the flow prints, and the browser paginates ---------- */
 
 @media print {
   @page {
     size: A4;
     margin: 16mm 18mm;
+  }
+
+  /* Compact layout prints on a named page with its narrower margins. */
+  @page cv-compact {
+    size: A4;
+    margin: 12mm 14mm;
+  }
+
+  .cv-flow.cv--compact {
+    page: cv-compact;
   }
 
   .cv-flow-clip {

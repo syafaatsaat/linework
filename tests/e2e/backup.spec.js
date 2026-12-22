@@ -13,7 +13,8 @@ async function importFile(page, file) {
 }
 
 test('Back up saves a file that Import restores exactly', async ({ page }) => {
-  await open(page, { ...full, review: ['awards'] })
+  // Includes the layout setting as well as the content.
+  await open(page, { ...full, review: ['awards'], compact: true })
   const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Back up' }).click()])
   expect(download.suggestedFilename()).toMatch(/^Ada_Tan_CV_backup_\d{4}-\d{2}-\d{2}\.json$/)
   const buffer = await readFile(await download.path())
@@ -23,7 +24,7 @@ test('Back up saves a file that Import restores exactly', async ({ page }) => {
   await expect(dialog).toContainText('This is a Linework backup, so everything comes back exactly.')
   await dialog.getByRole('button', { name: 'Import' }).click()
 
-  expect(await saved(page)).toEqual({ ...full, review: ['awards'] })
+  expect(await saved(page)).toEqual({ ...full, review: ['awards'], compact: true })
 })
 
 test('other JSON files are rejected with a message', async ({ page }) => {
