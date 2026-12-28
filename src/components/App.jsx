@@ -96,7 +96,7 @@ export default function App() {
         flushSync(() => setMode('sheet'))
         printPdf(name)
       },
-      docx: () => exportDocx(blocks, name, { order: submitted.order, committed: submitted.committed, compact }),
+      docx: () => exportDocx(blocks, name, { order: submitted.order, committed: submitted.committed, headings: submitted.headings, compact }),
       backup: () => downloadBackup(submitted, name),
     },
   }

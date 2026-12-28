@@ -128,6 +128,21 @@ describe('parseCv', () => {
     expect(result.notes.join(' ')).not.toMatch(/name/)
   })
 
+  it('keeps a heading with a note after it, but only when styled as a heading', () => {
+    const headings = { projects: 'Projects (done using Claude Code)' }
+    const custom = parseCv(blocksToLines(buildBlocks({ ...sample, headings })))
+    expect(custom.data.headings).toEqual(headings)
+    expect(custom.data.committed.projects).toHaveLength(1)
+    expect(custom.data.committed.edu).toEqual(sample.committed.edu)
+
+    const line = (text, size) => ({ text, parts: [text], bullet: false, size })
+    const body = parseCv([line('Ada Tan', 22), line('Skills', 14), line('Languages: Python, Go', 13), line('Tools: Vite', 13)])
+    expect(body.data.committed.skills).toEqual([
+      { category: 'Languages', items: 'Python, Go' },
+      { category: 'Tools', items: 'Vite' },
+    ])
+  })
+
   it('notes missing contact details', () => {
     const result = parseCv([{ text: 'Sam Lee', parts: ['Sam Lee'], bullet: false, title: true }])
     expect(result.notes).toContain("Couldn't find your email, phone. Add them in General.")

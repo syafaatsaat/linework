@@ -219,6 +219,39 @@ describe('compact layout', () => {
   })
 })
 
+describe('custom headings', () => {
+  const rename = (value, key = 'projects') => [{ type: 'edit', key }, { type: 'updateHeading', key, value }]
+  const custom = 'Projects (done using Claude Code)'
+
+  it('commits on submit, is saved, and survives a round trip', () => {
+    const typed = run(rename(` ${custom} `), sample)
+    expect(toStorage(typed).headings).toBeUndefined()
+    expect(hasUnsavedChanges(typed)).toBe(true)
+
+    const saved = toStorage(cvReducer(typed, { type: 'submit', key: 'projects' }))
+    expect(saved.headings).toEqual({ projects: custom })
+    expect(toStorage(run([], saved))).toEqual(saved)
+  })
+
+  it('cancel discards it, and Edit starts from the heading on the CV', () => {
+    const state = run([...rename('Nope'), { type: 'cancel', key: 'projects' }], { ...sample, headings: { projects: custom } })
+    expect(state.sections.projects.draftHeading).toBe(custom)
+  })
+
+  it('blank or the standard text goes back to the standard heading', () => {
+    for (const value of ['  ', 'Projects']) {
+      const state = run([...rename(value), { type: 'submit', key: 'projects' }], { ...sample, headings: { projects: custom } })
+      expect(toStorage(state).headings).toBeUndefined()
+      const reopened = cvReducer(state, { type: 'edit', key: 'projects' })
+      expect(reopened.sections.projects.draftHeading).toBe('Projects')
+    }
+  })
+
+  it('ignores bad stored values and General', () => {
+    expect(toStorage(run([], { ...sample, headings: { projects: 5, general: 'x', bogus: 'y' } })).headings).toBeUndefined()
+  })
+})
+
 describe('undo', () => {
   it('restores a removed section, entry or reset CV', () => {
     for (const [action, message] of [

@@ -1,8 +1,10 @@
 import { loadJSON } from '../lib/storage.js'
 import {
   DEFAULT_ORDER,
+  HEADING_MAX,
   SECTION_TYPES,
   blankRow,
+  standardHeading,
   validateRows,
 } from '../sections/types.js'
 
@@ -11,7 +13,8 @@ export const STORAGE_KEY = 'linework:cv:v1'
 // State shape:
 //   order:    section keys in CV order; 'general' is always first
 //   active:   key of the section shown in the editor
-//   sections: { [key]: { committed: Row[], draft: Row[], editing: boolean, review: boolean } }
+//   sections: { [key]: { committed: Row[], draft: Row[], editing: boolean, review: boolean,
+//                        heading: string, draftHeading: string } }
 //   errors:   what blocked the last submit of the active section (see validateRows)
 //   attempt:  counts blocked submits, so the UI can replay its error animation
 //   submits:  counts successful submits, so the Edit button can confirm one
@@ -21,6 +24,8 @@ export const STORAGE_KEY = 'linework:cv:v1'
 //
 // `committed` is what the preview and exports read. `draft` is what the form
 // edits. Submit copies draft → committed; Edit and Cancel copy committed → draft.
+// `heading` is the user's own CV heading, '' for the standard one; `draftHeading`
+// is the form's copy, which starts as whichever heading the CV shows.
 // `review` marks a section filled in by Import CV that the user hasn't checked
 // yet; submitting the section or pressing "Looks right" clears it.
 
@@ -30,12 +35,24 @@ function draftFrom(key, committed) {
   return committed.length ? clone(committed) : [blankRow(key)]
 }
 
-function freshSection(key, committed = [], review = false) {
+// '' when blank or the same as the standard heading, so the section uses that.
+function cleanHeading(key, text) {
+  const standard = standardHeading(key)
+  if (typeof text !== 'string' || !standard) return ''
+  const heading = text.replace(/\s+/g, ' ').trim().slice(0, HEADING_MAX)
+  return heading === standard ? '' : heading
+}
+
+const draftHeadingFrom = (key, heading) => heading || standardHeading(key)
+
+function freshSection(key, committed = [], review = false, heading = '') {
   return {
     committed,
     draft: draftFrom(key, committed),
     editing: committed.length === 0,
     review: review && committed.length > 0,
+    heading,
+    draftHeading: draftHeadingFrom(key, heading),
   }
 }
 
@@ -66,14 +83,15 @@ function sanitizeOrder(order) {
   return ['general', ...merged.filter((key) => key !== 'general')]
 }
 
-// From a saved snapshot or an import ({ order, committed, review?, compact? }), or a
+// From a saved snapshot or an import ({ order, committed, review?, headings?, compact? }), or a
 // blank CV in the default order when there's none.
 function buildState(saved) {
   const order = sanitizeOrder(saved?.order)
   const review = Array.isArray(saved?.review) ? saved.review : []
   const sections = {}
   for (const key of order) {
-    sections[key] = freshSection(key, sanitizeRows(key, saved?.committed?.[key]), review.includes(key))
+    const rows = sanitizeRows(key, saved?.committed?.[key])
+    sections[key] = freshSection(key, rows, review.includes(key), cleanHeading(key, saved?.headings?.[key]))
   }
   const compact = saved?.compact === true
   return { order, active: 'general', sections, compact, errors: [], attempt: 0, submits: 0, undo: null }
@@ -83,13 +101,23 @@ export function createInitialState() {
   return buildState(loadJSON(STORAGE_KEY))
 }
 
-// Only committed data, order, review flags and the layout persist; unsaved drafts are
+// Only committed data and headings, order, review flags and the layout persist; unsaved drafts are
 // discarded on reload.
 export function toStorage(state) {
   const committed = {}
-  for (const key of state.order) committed[key] = state.sections[key].committed
+  const headings = {} // custom ones only
+  for (const key of state.order) {
+    committed[key] = state.sections[key].committed
+    if (state.sections[key].heading) headings[key] = state.sections[key].heading
+  }
   const review = state.order.filter((key) => state.sections[key].review)
-  return { order: state.order, committed, review, compact: state.compact === true }
+  return {
+    order: state.order,
+    committed,
+    headings: Object.keys(headings).length ? headings : undefined, // left out of the JSON when there are none
+    review,
+    compact: state.compact === true,
+  }
 }
 
 // True when a section's form holds edits that Submit hasn't committed: what
@@ -97,8 +125,9 @@ export function toStorage(state) {
 // anything doesn't count, and neither does an untouched blank form.
 export function hasUnsavedChanges(state) {
   return state.order.some((key) => {
-    const { editing, draft, committed } = state.sections[key]
-    return editing && JSON.stringify(draft) !== JSON.stringify(draftFrom(key, committed))
+    const { editing, draft, committed, heading, draftHeading } = state.sections[key]
+    if (!editing) return false
+    return cleanHeading(key, draftHeading) !== heading || JSON.stringify(draft) !== JSON.stringify(draftFrom(key, committed))
   })
 }
 
@@ -117,6 +146,7 @@ function discardDraft(state, key) {
   if (!section) return state
   return updateSection(state, key, {
     draft: draftFrom(key, section.committed),
+    draftHeading: draftHeadingFrom(key, section.heading),
     editing: section.committed.length === 0,
   })
 }
@@ -137,6 +167,9 @@ function reduce(state, action) {
       // Once a submit has flagged problems, keep the list current as they're fixed.
       return state.errors.length ? { ...next, errors: validateRows(key, draft) } : next
     }
+
+    case 'updateHeading':
+      return updateSection(state, action.key, { draftHeading: action.value.slice(0, HEADING_MAX) })
 
     case 'addEntry': {
       const draft = [...state.sections[action.key].draft, blankRow(action.key)]
@@ -168,16 +201,21 @@ function reduce(state, action) {
         return { ...state, errors, attempt: state.attempt + 1 }
       }
       const committed = clone(state.sections[key].draft)
+      const heading = cleanHeading(key, state.sections[key].draftHeading)
       return {
-        ...updateSection(state, key, { committed, editing: false, review: false }),
+        ...updateSection(state, key, { committed, heading, editing: false, review: false }),
         errors: [],
         submits: (state.submits ?? 0) + 1,
       }
     }
 
     case 'edit': {
-      const { committed } = state.sections[action.key]
-      return updateSection(state, action.key, { draft: draftFrom(action.key, committed), editing: true })
+      const { committed, heading } = state.sections[action.key]
+      return updateSection(state, action.key, {
+        draft: draftFrom(action.key, committed),
+        draftHeading: draftHeadingFrom(action.key, heading),
+        editing: true,
+      })
     }
 
     case 'cancel':

@@ -1,11 +1,11 @@
 import { useRef, useState } from 'react'
-import { SECTION_TYPES } from '../sections/types.js'
+import { standardHeading } from '../sections/types.js'
 import ConfirmDialog from './ConfirmDialog.jsx'
 
 const ACCEPT = '.pdf,.docx,.json,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/json'
 
 // What the import found, for the confirm dialog.
-function foundItems({ order, committed }) {
+function foundItems({ order, committed, headings = {} }) {
   const general = committed.general?.[0] ?? {}
   const contact = [general.name, general.email, general.phone].filter(Boolean).join(' · ')
   const items = [contact ? `General: ${contact}` : 'General: no name or contact details found']
@@ -13,8 +13,7 @@ function foundItems({ order, committed }) {
   for (const key of order) {
     const count = committed[key]?.length ?? 0
     if (key === 'general' || !count) continue
-    const type = SECTION_TYPES[key]
-    items.push(`${type.sheet || type.label}: ${count} ${count === 1 ? 'entry' : 'entries'}`)
+    items.push(`${headings[key] || standardHeading(key)}: ${count} ${count === 1 ? 'entry' : 'entries'}`)
   }
   return items
 }

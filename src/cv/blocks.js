@@ -1,8 +1,8 @@
 import { bareUrl, joinParts } from '../lib/format.js'
-import { SECTION_TYPES } from '../sections/types.js'
+import { SECTION_TYPES, standardHeading } from '../sections/types.js'
 
 // The one source the preview sheet, parser view and exports all read from.
-// Takes the submitted snapshot from useCv ({ order, committed }), so drafts
+// Takes the submitted snapshot from useCv ({ order, committed, headings? }), so drafts
 // can't leak in, and follows the user's section order.
 //
 // Block kinds:
@@ -25,7 +25,7 @@ function itemBlock(id, view) {
   }
 }
 
-export function buildBlocks({ order, committed }) {
+export function buildBlocks({ order, committed, headings = {} }) {
   const general = committed.general[0] || {}
   const blocks = [
     {
@@ -47,7 +47,7 @@ export function buildBlocks({ order, committed }) {
     const rows = committed[key]
     if (key === 'general' || rows.length === 0) continue
 
-    blocks.push({ id: `heading-${key}`, kind: 'heading', label: type.sheet || type.label })
+    blocks.push({ id: `heading-${key}`, kind: 'heading', label: headings[key] || standardHeading(key) })
     rows.forEach((row, i) => blocks.push(itemBlock(`item-${key}-${i}`, type.view(row))))
   }
 

@@ -1,3 +1,4 @@
+import { matchAnnotatedHeading, matchHeading } from '../lib/headings.js'
 import { PROFICIENCY_LEVELS, SECTION_TYPES, SUMMARY_MAX } from '../sections/types.js'
 
 // Rule-based mapping from extracted lines (see pdfLines.js) to Linework's
@@ -5,23 +6,7 @@ import { PROFICIENCY_LEVELS, SECTION_TYPES, SUMMARY_MAX } from '../sections/type
 // Linework's own PDFs; layouts with columns or tables come out rougher, which
 // is why imported sections are flagged for the user to check.
 //
-// Returns { data: { order, committed }, review: [sectionKey], notes: [string] }.
-
-const HEADINGS = {
-  summary: ['summary', 'profile', 'professional summary', 'career summary', 'about', 'about me', 'objective', 'career objective', 'personal statement', 'overview', 'personal profile'],
-  exp: ['work experience', 'experience', 'professional experience', 'employment', 'employment history', 'work history', 'career history', 'practical experience', 'relevant experience', 'working experience'],
-  edu: ['education', 'academic background', 'education and training', 'academic qualifications', 'qualifications', 'academic history'],
-  skills: ['skills', 'technical skills', 'key skills', 'core skills', 'skills and abilities', 'competencies', 'core competencies', 'technologies', 'tech stack', 'skills and tools', 'tools and technologies'],
-  projects: ['projects', 'personal projects', 'selected projects', 'side projects', 'key projects', 'academic projects'],
-  certs: ['certifications', 'certificates', 'certification', 'licenses and certifications', 'licences and certifications', 'courses and certifications', 'certifications and courses', 'courses', 'training'],
-  languages: ['languages', 'language skills', 'spoken languages', 'language'],
-  volunteer: ['volunteer experience', 'volunteering', 'volunteer work', 'volunteer', 'community service', 'community involvement', 'volunteering and community'],
-  awards: ['awards', 'achievements', 'awards and achievements', 'honours and awards', 'honors and awards', 'awards and honours', 'awards and honors', 'honours', 'honors', 'scholarships', 'awards and scholarships'],
-  publications: ['publications', 'selected publications', 'papers', 'research publications', 'articles', 'publications and talks'],
-  // Recognised so their content isn't mixed into the section before them,
-  // but Linework has nowhere to put it.
-  skip: ['references', 'referees', 'interests', 'hobbies', 'hobbies and interests', 'activities', 'extracurricular activities', 'leadership', 'memberships', 'additional information'],
-}
+// Returns { data: { order, committed, headings? }, review: [sectionKey], notes: [string] }.
 
 const MONTHS = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 }
 const MONTH = '(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)'
@@ -44,27 +29,19 @@ const words = (s) => s.split(/\s+/).filter(Boolean).length
 // "JAMIE RIVERA" → "Jamie Rivera"; mixed-case names are left alone.
 const fixCaps = (s) => (/[a-z]/.test(s) ? s : s.toLowerCase().replace(/(^|[\s'-])\p{L}/gu, (c) => c.toUpperCase()))
 
-function normalizeHeading(text) {
-  let t = text.trim()
-  if (/^([A-Za-z] )+[A-Za-z]:?$/.test(t)) t = t.replace(/ /g, '') // "E D U C A T I O N"
-  return t
-    .toLowerCase()
-    .replace(/&/g, ' and ')
-    .replace(/[^a-z ]/g, '')
-    .replace(/\s+/g, ' ')
-    .trim()
-}
-
 function headingKey(line, bodySize) {
   if (line.bullet) return null
-  // Count words after normalizing, so a letter-spaced heading counts as one.
-  const name = normalizeHeading(line.text)
-  if (words(name) > 5) return null
-  for (const [key, names] of Object.entries(HEADINGS)) if (names.includes(name)) return key
+  const key = matchHeading(line.text)
+  if (key) return key
+  // "Projects (done using Claude Code)": only when it's styled as a heading,
+  // so a body line like "Languages: English, Malay" isn't mistaken for one.
+  const large = line.size > bodySize * 1.05
+  const annotated = line.heading || large ? matchAnnotatedHeading(line.text) : null
+  if (annotated) return annotated
   // An unrecognised heading: a Word heading style, or (in a PDF) a short
   // all-caps line set larger than the body text. Size matters so a company
   // name written in capitals isn't mistaken for a heading.
-  const caps = /^[A-Z][A-Z &/]{5,}$/.test(line.text.trim()) && line.size > bodySize * 1.05
+  const caps = /^[A-Z][A-Z &/]{5,}$/.test(line.text.trim()) && large
   return line.heading || caps ? 'skip' : null
 }
 
@@ -90,6 +67,7 @@ function splitSections(lines) {
   const buckets = { header: [] }
   const appearance = []
   const skipped = []
+  const headings = {} // headings with a note after them, kept as written
   let current = 'header'
   const sizes = lines.map((l) => l.size).filter(Boolean).sort((a, b) => a - b)
   const bodySize = sizes[Math.floor(sizes.length / 2)] ?? Infinity
@@ -98,13 +76,16 @@ function splitSections(lines) {
     if (key) {
       current = key
       if (key === 'skip') skipped.push(fixCaps(line.text.trim()))
-      else if (!appearance.includes(key)) appearance.push(key)
+      else if (!appearance.includes(key)) {
+        appearance.push(key)
+        if (key !== 'summary' && !matchHeading(line.text)) headings[key] = line.text.trim()
+      }
       buckets[key] ??= []
       continue
     }
     buckets[current].push(line)
   }
-  return { buckets, appearance, skipped }
+  return { buckets, appearance, skipped, headings }
 }
 
 // ---------- Header (name and contact details) ----------
@@ -374,7 +355,7 @@ function toLevel(text) {
 
 export function parseCv(lines) {
   const notes = new Set()
-  const { buckets, appearance, skipped } = splitSections(lines)
+  const { buckets, appearance, skipped, headings } = splitSections(lines)
   const general = parseHeader(buckets.header, notes)
   if (buckets.summary) setSummary(general, buckets.summary, notes)
   else if (general.summary) setSummary(general, [{ text: general.summary }], notes)
@@ -399,5 +380,6 @@ export function parseCv(lines) {
 
   if (skipped.length) notes.add(`Skipped sections Linework doesn't have: ${skipped.join(', ')}.`)
   const review = order.filter((key) => committed[key].length > 0)
-  return { data: { order, committed }, review, notes: [...notes] }
+  const data = Object.keys(headings).length ? { order, committed, headings } : { order, committed }
+  return { data, review, notes: [...notes] }
 }

@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { focusAfterRender, keepFocusInGroup } from '../lib/focus.js'
+import { headingHints } from '../lib/headings.js'
 import { swapWithTransition } from '../lib/motion.js'
-import { SECTION_TYPES } from '../sections/types.js'
+import { SECTION_TYPES, standardHeading } from '../sections/types.js'
 import EntryFieldset from './EntryFieldset.jsx'
+import Field from './Field.jsx'
 import SubmittedSummary from './SubmittedSummary.jsx'
 import SubmitToggle from './SubmitToggle.jsx'
 import ValidationAlert from './ValidationAlert.jsx'
@@ -18,7 +20,8 @@ import { SECTION_ERROR_ID, SECTION_FORM_ID } from './formIds.js'
 // remove section → the next section's title.
 export default function SectionPanel({ sectionKey, position, count, section, errors, attempt = 0, submits = 0, actions, compact = false }) {
   const type = SECTION_TYPES[sectionKey]
-  const { editing, draft, committed } = section
+  const { editing, draft, committed, draftHeading } = section
+  const heading = standardHeading(sectionKey)
 
   // Animate the form ↔ summary swap, but only once this panel has actually
   // toggled: switching tabs mounts a fresh panel, which should appear at once.
@@ -148,6 +151,20 @@ export default function SectionPanel({ sectionKey, position, count, section, err
         <div className={`panel-body${enter}`}>
           <ValidationAlert id={SECTION_ERROR_ID} type={type} rows={draft} errors={errors} />
           {type.hint && <p className="panel-hint">{type.hint}</p>}
+
+          {heading && (
+            <Field
+              id={`${sectionKey}-heading`}
+              field={{
+                label: 'Heading on CV',
+                type: 'text',
+                placeholder: heading,
+                review: (value) => headingHints(sectionKey, heading, value),
+              }}
+              value={draftHeading}
+              onChange={(value) => actions.updateHeading(sectionKey, value)}
+            />
+          )}
 
           {draft.map((row, i) => (
             <EntryFieldset

@@ -46,6 +46,15 @@ Each section has two states: **editing** (form inputs) and **submitted** (read-o
 - **Default section order:** general → skills → exp → edu → projects → (optional sections appended when added).
 - Model each section as a type definition (fields + a `view(row)` function that returns display parts). Adding a new section type means adding one definition.
 
+## Custom headings
+
+Every section except General has a "Heading on CV" field at the top of its form, pre-filled with the standard heading ("Projects" → "Projects (done using Claude Code)"). Blank or unchanged means the standard heading. "Summary" is fixed. The editor's own labels (tabs, panel title) keep the standard names.
+
+- It follows draft/committed like the entries (`draftHeading` / `heading` in the section state) and is capped at 80 characters. Only custom headings are saved, as `headings: { [key]: text }`, which backups and a DOCX's embedded data also carry. `buildBlocks()` applies them, so every output agrees.
+- `src/lib/headings.js` recognises headings for both Import and the field's suggestion, which appears when an ATS may not recognise the wording. It's advice only.
+- PDF import recognises a standard heading with a note after it (brackets, dash, colon) if it's styled as a heading, and keeps the wording. A fully custom heading ("Things I built") can't be recognised in a PDF; DOCX exports and backups restore it exactly.
+- Edit focuses the first entry's field, not the heading.
+
 ## Writing hints
 
 Bullet fields (Work Experience responsibilities, Volunteer "What you did") show a "Suggestions" list under the textarea as you type. They're advice, never errors: they don't block Submit, use the accent colour rather than warn, and aren't a live region. The field's `aria-describedby` includes them.
@@ -64,7 +73,7 @@ Bullet fields (Work Experience responsibilities, Volunteer "What you did") show 
 ## CV output rules (ATS: do not break these)
 
 - Single column. No tables, columns, icons, images, text boxes, or headers/footers containing content.
-- Standard section headings: "Summary", "Skills", "Work Experience", "Education", "Projects", "Certifications", "Languages", "Volunteer Experience", "Awards", "Publications".
+- Standard section headings by default (users can change them, see "Custom headings"): "Summary", "Skills", "Work Experience", "Education", "Projects", "Certifications", "Languages", "Volunteer Experience", "Awards", "Publications".
 - Contact line: `email | phone | country`. Links line: `linkedin | github | portfolio`, shown as visible URLs with `https://` and `www.` removed.
 - Projects: the link sits on the title line, right-aligned (it's the item's `meta`, where other sections put dates). In the parser text it reads `Name | link`.
 - Skills: `**Category:** item, item, item`. The category is bold; the skills are plain comma-separated text. Not chips or tags.

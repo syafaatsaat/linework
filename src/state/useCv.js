@@ -25,7 +25,7 @@ export function useCv() {
     return () => window.removeEventListener('beforeunload', warn)
   }, [unsaved])
 
-  // Committed data as { order, committed }, stable across keystrokes. The CV
+  // Committed data as { order, committed, headings }, stable across keystrokes. The CV
   // preview and exports read this, so they can never see a draft.
   const submitted = useMemo(() => JSON.parse(snapshot), [snapshot])
 
@@ -33,6 +33,7 @@ export function useCv() {
     () => ({
       select: (key) => dispatch({ type: 'select', key }),
       updateField: (key, index, field, value) => dispatch({ type: 'updateField', key, index, field, value }),
+      updateHeading: (key, value) => dispatch({ type: 'updateHeading', key, value }),
       addEntry: (key) => dispatch({ type: 'addEntry', key }),
       removeEntry: (key, index) => dispatch({ type: 'removeEntry', key, index }),
       moveEntry: (key, index, to) => dispatch({ type: 'moveEntry', key, index, to }),

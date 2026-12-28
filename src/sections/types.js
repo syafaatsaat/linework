@@ -230,6 +230,12 @@ export const SECTION_TYPES = {
   },
 }
 
+// The heading a section prints on the CV unless the user writes their own.
+// General has none: its heading, "Summary", is fixed.
+export const standardHeading = (key) => SECTION_TYPES[key].sheet ?? ''
+
+export const HEADING_MAX = 80
+
 export const DEFAULT_ORDER = ['general', 'skills', 'exp', 'edu', 'projects']
 
 export const OPTIONAL_SECTIONS = Object.keys(SECTION_TYPES).filter(

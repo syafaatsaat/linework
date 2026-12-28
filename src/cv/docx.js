@@ -107,7 +107,7 @@ function itemParagraphs(block, isFirstInSection, L, contentWidth) {
   return keepTogether(parts)
 }
 
-// `data` ({ order, committed, compact? }) is embedded as custom properties so
+// `data` ({ order, committed, headings?, compact? }) is embedded as custom properties so
 // Import CV can restore this file exactly; it's invisible in Word and to ATS
 // parsers. `data.compact` also picks the compact layout.
 export function buildDocument(blocks, name, data) {

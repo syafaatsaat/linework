@@ -44,8 +44,9 @@ export default function SubmitToggle({ editing, onEdit, submits = 0, className, 
       onClick={(e) => {
         e.preventDefault()
         onEdit()
-        // The fields replace the summary; start the user in the first one.
-        focusAfterRender(() => document.getElementById(SECTION_FORM_ID)?.querySelector('input, textarea, select'))
+        // The fields replace the summary; start the user in the first entry,
+        // past the section's CV heading, which rarely changes.
+        focusAfterRender(() => document.getElementById(SECTION_FORM_ID)?.querySelector('.entry :is(input, textarea, select)'))
       }}
     >
       {check && (
