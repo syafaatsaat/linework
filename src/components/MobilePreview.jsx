@@ -12,7 +12,7 @@ export default function MobilePreview({ blocks, pageBlocks, changed, scanning, p
     <>
       <main className="m-main m-preview">
         <div className="m-preview-bar">
-          <span className="mono-meta">A4 · submitted sections only</span>
+          <span className="hint on-grid">A4 · submitted sections only</span>
           <PreviewModes mode={mode} onToggle={onToggleMode} />
         </div>
         {mode === 'parser' ? (

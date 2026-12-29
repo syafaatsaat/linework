@@ -7,7 +7,7 @@
 export default function CompactToggle({ checked, onChange }) {
   return (
     <div className="compact-toggle no-print">
-      <label className="compact-toggle-label">
+      <label className="compact-toggle-label on-grid">
         <input
           type="checkbox"
           className="check-input"
@@ -22,7 +22,7 @@ export default function CompactToggle({ checked, onChange }) {
         </span>
         Compact layout
       </label>
-      <span id="compact-hint" className="compact-toggle-hint mono-meta">
+      <span id="compact-hint" className="compact-toggle-hint hint on-grid">
         Smaller text, spacing and margins to fit more on a page
       </span>
     </div>

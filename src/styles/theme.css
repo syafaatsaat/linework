@@ -7,6 +7,8 @@
   --ink: #0b2a5b;
   --muted: #3d5a86;
   --line: #9db4d6;
+  /* Input borders: darker than --line, to reach 3:1 against the panel. */
+  --field-line: #6f89b3;
   --strong: #0b2a5b;
   --accent: #1e5bb8;
   --on-accent: #ffffff;
@@ -43,6 +45,7 @@
     --ink: #dce7f7;
     --muted: #9db2d3;
     --line: #3a5682;
+    --field-line: #5676aa;
     --strong: #7fa3db;
     --accent: #7faef5;
     --on-accent: #0a1424;
@@ -69,6 +72,7 @@
   --ink: #dce7f7;
   --muted: #9db2d3;
   --line: #3a5682;
+  --field-line: #5676aa;
   --strong: #7fa3db;
   --accent: #7faef5;
   --on-accent: #0a1424;

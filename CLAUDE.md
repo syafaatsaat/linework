@@ -140,7 +140,9 @@ A "Job match" toggle beside "Parser view" swaps the sheet for a panel where you 
 
 ## Layout
 
-**Desktop (≥ ~960px):** header (logo: an A4 sheet under a dimension line + `linework/cv` with `/cv` in accent, theme toggle, export) → two columns: editor (`flex: 1 1 440px`) and preview stage (`flex: 999 1 560px`, sheet max-width 620px). Both columns wrap to stacked on narrower screens.
+**Desktop (≥ ~960px):** header (logo: an A4 sheet under a dimension line + `linework/cv` with `/cv` in accent, theme toggle, export) → two columns: editor (`flex: 1 1 440px`, max 680px) and preview stage (max 620px, the sheet's width). Below 1096px they stack.
+
+Beside a form longer than the screen, the preview stays in view (`src/lib/useStickyPreview.js`): it moves with the page until its bottom (scrolling down) or top (scrolling up) shows, then CSS sticky holds it there.
 
 Editor column:
 1. Section tabs (wrapping row, each showing `⠿ 01 · status` + label), then "+ Add section".
@@ -164,7 +166,8 @@ Apply them with `prefers-color-scheme`, add a toggle, and store the choice in lo
 | grid minor (16px) | `rgba(30,91,184,.07)` | `rgba(120,165,235,.05)` |
 | ink | `#0B2A5B` | `#DCE7F7` |
 | muted | `#3D5A86` | `#9DB2D3` |
-| line (input borders, dashed rules) | `#9DB4D6` | `#3A5682` |
+| line (dashed rules, small buttons) | `#9DB4D6` | `#3A5682` |
+| field-line (input borders, at least 3:1) | `#6F89B3` | `#5676AA` |
 | strong (panel borders) | `#0B2A5B` | `#7FA3DB` |
 | accent | `#1E5BB8` | `#7FAEF5` |
 | on-accent | `#FFFFFF` | `#0A1424` |
@@ -176,8 +179,9 @@ Apply them with `prefers-color-scheme`, add a toggle, and store the choice in lo
 The grid background is four layered `linear-gradient`s (major and minor, horizontal and vertical).
 
 **Type:**
-- UI labels, buttons and meta text: Space Mono 400/700, 11–13px.
-- UI body and headings: Hanken Grotesk 400–700.
+- Labels, hints, buttons, UI body and headings: Hanken Grotesk 400–700, 13px or larger.
+- Space Mono 400/700, 11–15px, for drafting details only: logo, section numbers and statuses, counters, "210 mm", parser view.
+- Text placed straight on the page grid gets the `.on-grid` backing, so the lines don't run through it.
 - Borders are 1px with a 4px radius. Chips are fully rounded (radius 22px) on mobile.
 
 **Drafting details:**

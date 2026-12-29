@@ -26,9 +26,8 @@
 }
 
 .export-choice-title {
-  font-family: var(--font-mono);
-  font-size: 15px;
-  font-weight: 700;
+  font-size: 16px;
+  font-weight: 600;
 }
 
 .export-choice-sub {

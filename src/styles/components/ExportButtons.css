@@ -26,13 +26,8 @@
   border: var(--border) solid var(--solid);
   border-left: 0;
   border-radius: 0 var(--radius) var(--radius) 0;
-  font-family: var(--font-mono);
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.export-note {
-  font-size: 11px;
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .export-error {

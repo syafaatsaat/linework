@@ -8,6 +8,15 @@
   gap: 12px;
 }
 
+/* Beside the preview (see PreviewStage.css): comfortable, not sprawling. */
+@media (min-width: 1096px) {
+  .editor {
+    max-width: 680px;
+  }
+}
+
 .editor-hint {
-  margin-top: -4px;
+  align-self: flex-start;
+  /* The backing's padding hangs outside the column edge. */
+  margin: -4px 0 0 -6px;
 }

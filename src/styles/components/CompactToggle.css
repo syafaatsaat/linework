@@ -20,9 +20,8 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font-family: var(--font-mono);
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 600;
   color: var(--ink);
   cursor: pointer;
 }
@@ -97,7 +96,6 @@
 }
 
 .compact-toggle-hint {
-  font-size: 11px;
   /* Even lines when it wraps on narrow screens, not a lone last word. */
   text-wrap: balance;
 }

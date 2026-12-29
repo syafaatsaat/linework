@@ -27,7 +27,9 @@ export default function UndoToast({ undo, onUndo, onDismiss, mobile = false }) {
       {undo && (
         <div
           className="undo-toast"
-          onPointerEnter={() => setPaused(true)}
+          // Not pointerenter: that also fires when the toast opens under a
+          // pointer at rest, such as one that just clicked Remove entry.
+          onPointerMove={() => setPaused(true)}
           onPointerLeave={() => setPaused(false)}
           onFocus={() => setPaused(true)}
           onBlur={(e) => {

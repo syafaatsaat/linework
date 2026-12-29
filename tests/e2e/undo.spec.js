@@ -74,6 +74,19 @@ test('dismisses itself, but not while focused', async ({ page }) => {
   await expect(toast(page)).toBeHidden()
 })
 
+test('hovering the toast keeps it open', async ({ page }) => {
+  await page.clock.install()
+  await page.reload()
+  await tab(page, 'Projects').click()
+  await page.getByRole('button', { name: 'Remove section' }).click()
+  await toast(page).locator('.undo-message').hover()
+  await page.clock.runFor(10_000)
+  await expect(toast(page)).toBeVisible()
+  await page.mouse.move(5, 5)
+  await page.clock.runFor(8_500)
+  await expect(toast(page)).toBeHidden()
+})
+
 test('has no detectable accessibility violations', async ({ page }) => {
   await tab(page, 'Projects').click()
   await page.getByRole('button', { name: 'Remove section' }).click()

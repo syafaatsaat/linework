@@ -12,8 +12,7 @@
 }
 
 .field label {
-  font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
 }
 
@@ -23,7 +22,7 @@
   width: 100%;
   padding: 10px 12px;
   background: var(--input);
-  border: var(--border) solid var(--line);
+  border: var(--border) solid var(--field-line);
   border-radius: var(--radius);
   font-size: 15px;
 }
@@ -52,9 +51,8 @@
 
 .suggestions-title {
   margin: 0 0 4px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 600;
   color: var(--accent);
 }
 

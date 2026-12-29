@@ -11,13 +11,15 @@
   min-height: 46px;
   padding: 10px 8px;
   background: var(--input);
-  border: var(--border) solid var(--line);
+  border: var(--border) solid var(--field-line);
   border-radius: var(--radius);
   font-size: 15px;
 }
 
 .month-field select:first-child {
   flex: 0 1 46%;
+  /* Room for "Month" beside the arrow in the narrowest column. */
+  min-width: 88px;
 }
 
 .month-field select:last-child {

@@ -38,9 +38,8 @@
   background: transparent;
   color: inherit;
   border: 0;
-  font-family: var(--font-mono);
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 600;
   text-decoration: underline;
 }
 

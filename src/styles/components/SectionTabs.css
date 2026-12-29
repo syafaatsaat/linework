@@ -1,8 +1,9 @@
 /* SectionTabs component. */
 
 .tabs {
-  display: flex;
-  flex-wrap: wrap;
+  /* Columns fit "02 · submitted" on one line, three to a row at the narrowest. */
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(142px, 1fr));
   gap: 6px;
 }
 
@@ -10,7 +11,6 @@
    over its top-left corner. */
 .tab {
   position: relative;
-  flex: 1 1 120px;
   min-height: 60px;
   display: flex;
   background: var(--panel);
@@ -58,6 +58,7 @@
 .tab-meta {
   font-family: var(--font-mono);
   font-size: 11px;
+  white-space: nowrap;
   opacity: 0.85;
 }
 
@@ -86,14 +87,12 @@
 }
 
 .tab-add {
-  flex: 1 1 120px;
   min-height: 60px;
   padding: 8px 12px;
-  background: transparent;
+  background: var(--panel);
   color: var(--accent);
   border: var(--border) dashed var(--accent);
   border-radius: var(--radius);
-  font-family: var(--font-mono);
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 600;
 }

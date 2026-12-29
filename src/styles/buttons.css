@@ -13,11 +13,10 @@
 .btn-outline {
   min-height: 44px;
   padding: 0 14px;
-  background: transparent;
+  background: var(--panel);
   border: var(--border) solid var(--strong);
   border-radius: var(--radius);
-  font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .btn-add {
@@ -28,8 +27,7 @@
   color: var(--accent);
   border: var(--border) dashed var(--accent);
   border-radius: var(--radius);
-  font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .btn-ghost {
@@ -43,8 +41,7 @@
   color: var(--ink);
   border: var(--border) solid var(--strong);
   border-radius: var(--radius);
-  font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .btn-danger {
@@ -54,9 +51,8 @@
   color: var(--on-warn);
   border: var(--border) solid var(--warn);
   border-radius: var(--radius);
-  font-family: var(--font-mono);
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .btn-primary {
@@ -66,9 +62,8 @@
   color: var(--on-accent);
   border: var(--border) solid var(--accent);
   border-radius: var(--radius);
-  font-family: var(--font-mono);
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .btn-accent-link {
@@ -103,9 +98,8 @@
   color: var(--on-solid);
   border: var(--border) solid var(--solid);
   border-radius: var(--radius);
-  font-family: var(--font-mono);
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .btn-with-icon {
@@ -117,13 +111,12 @@
 .btn-accent-outline {
   min-height: 44px;
   padding: 0 14px;
-  background: transparent;
+  background: var(--panel);
   color: var(--accent);
   border: var(--border) solid var(--accent);
   border-radius: var(--radius);
-  font-family: var(--font-mono);
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .btn-small {
@@ -133,8 +126,7 @@
   color: var(--ink);
   border: var(--border) solid var(--line);
   border-radius: var(--radius);
-  font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .btn-ghost--icon {

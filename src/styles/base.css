@@ -69,6 +69,20 @@ textarea::placeholder {
   border: 0;
 }
 
+.hint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* Text placed straight on the page grid: a plain backing keeps the grid
+   lines from running through the words. */
+.on-grid {
+  padding: 1px 6px;
+  background: var(--bg);
+  border-radius: var(--radius);
+}
+
 .mono-meta {
   margin: 0;
   font-family: var(--font-mono);

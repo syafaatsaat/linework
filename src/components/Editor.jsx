@@ -31,7 +31,7 @@ export default function Editor({ state, actions }) {
           </button>
         )}
       </SectionTabs>
-      <p className="mono-meta editor-hint">Drag tabs to reorder the CV. General stays at the top.</p>
+      <p className="hint on-grid editor-hint">Drag tabs to reorder the CV. General stays at the top.</p>
       {menuOpen && <AddSectionMenu id="add-section-menu" addable={addable} onAdd={addSection} />}
       <SectionPanel
         key={active}

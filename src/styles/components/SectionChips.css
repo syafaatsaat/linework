@@ -61,14 +61,13 @@
 
 .chip--sections,
 .chip--add {
-  background: transparent;
+  background: var(--panel);
   color: var(--accent);
   border-style: dashed;
   border-color: var(--accent);
 }
 
 .chip--sections {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 600;
 }

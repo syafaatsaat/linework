@@ -7,8 +7,8 @@ import { open, sample, sheet } from './helpers.js'
 // broken import, a renamed class), which unit tests and click-throughs miss.
 
 const TOKENS = {
-  light: { bg: 'rgb(244, 247, 251)', ink: 'rgb(11, 42, 91)', panel: 'rgb(255, 255, 255)', strong: 'rgb(11, 42, 91)', accent: 'rgb(30, 91, 184)' },
-  dark: { bg: 'rgb(10, 20, 36)', ink: 'rgb(220, 231, 247)', panel: 'rgb(15, 28, 49)', strong: 'rgb(127, 163, 219)', accent: 'rgb(127, 174, 245)' },
+  light: { bg: 'rgb(244, 247, 251)', ink: 'rgb(11, 42, 91)', panel: 'rgb(255, 255, 255)', strong: 'rgb(11, 42, 91)', accent: 'rgb(30, 91, 184)', fieldLine: 'rgb(111, 137, 179)' },
+  dark: { bg: 'rgb(10, 20, 36)', ink: 'rgb(220, 231, 247)', panel: 'rgb(15, 28, 49)', strong: 'rgb(127, 163, 219)', accent: 'rgb(127, 174, 245)', fieldLine: 'rgb(86, 118, 170)' },
 }
 
 const style = (locator, props) =>
@@ -44,6 +44,12 @@ for (const theme of ['light', 'dark']) {
 
       const meta = await style(page.locator('.panel .mono-meta').first(), ['font-family'])
       expect(meta['font-family']).toMatch(/Space Mono/)
+
+      // Labels are in the UI font; input borders reach 3:1 against the panel.
+      await page.locator('.panel').getByRole('button', { name: 'Edit' }).click()
+      expect((await style(page.locator('.field label').first(), ['font-family']))['font-family']).toMatch(/^"?Hanken Grotesk/)
+      const input = await style(page.locator('.field input').first(), ['border-top-color'])
+      expect(input['border-top-color']).toBe(t.fieldLine)
 
       const add = await style(page.locator('.tab-add, .btn-add').first(), ['border-top-style'])
       expect(add['border-top-style']).toBe('dashed')

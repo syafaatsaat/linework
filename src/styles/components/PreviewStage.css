@@ -1,8 +1,11 @@
 /* PreviewStage component. */
 
-.stage {
+.stage-column {
   flex: 999 1 560px;
   min-width: 0;
+}
+
+.stage {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -12,8 +15,7 @@
 .stage-bar,
 .dimension,
 .stage-holder,
-.page-nav,
-.stage-note {
+.page-nav {
   width: 100%;
   max-width: 620px;
 }
@@ -26,11 +28,18 @@
   flex-wrap: wrap;
 }
 
+/* The backing's padding hangs outside the column edge. */
+.stage-bar .on-grid,
+.m-preview-bar .on-grid {
+  margin-left: -6px;
+}
+
 .stage-holder {
   position: relative;
 }
 
 .stage-note {
+  align-self: center;
   text-align: center;
 }
 
@@ -39,7 +48,15 @@
    it lines up with the header's export buttons, as the editor lines up with
    the logo. Stacked, it stays centred. */
 @media (min-width: 1096px) {
+  /* No wider than the sheet, so the editor gets the rest of the width. As
+     tall as the editor, so the preview can stay in view beside a long form. */
+  .stage-column {
+    max-width: 620px;
+    align-self: stretch;
+  }
+
   .stage {
+    position: sticky;
     align-items: flex-end;
   }
 }

@@ -9,8 +9,7 @@
 
 .entry legend {
   padding: 0 6px;
-  font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
 }
 

@@ -18,7 +18,7 @@ export default function EditorNav({ order, active, sections, onSelect }) {
       >
         <span className="arrow" aria-hidden="true">←</span> Prev
       </button>
-      <span className="mono-meta">
+      <span className="hint on-grid">
         {submitted} / {order.length} submitted
       </span>
       <button

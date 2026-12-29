@@ -21,7 +21,7 @@ export default function ExportButtons({ onPdf, onDocx }) {
         </button>
       </div>
       {/* PDF printers such as Microsoft Print to PDF save text as shapes, which ATS can't read. */}
-      <p id={noteId} className="export-note mono-meta">
+      <p id={noteId} className="hint">
         Pick “Save as PDF” in the print dialog
       </p>
       <p className="sr-only" role="status">
