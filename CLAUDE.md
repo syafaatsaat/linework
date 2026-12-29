@@ -241,6 +241,7 @@ Built:
 - Live at https://linework-delta.vercel.app/, deployed by Vercel from `main` (Vite preset: `npm run build`, serving `dist/`). There's no `vercel.json`; the app has no client-side routes, so it needs no rewrites.
 - Vercel deploys independently of CI, so a push can go live even if the GitHub Actions tests fail.
 - Saved CVs live in each visitor's localStorage for that exact origin. Preview deployments have their own empty storage, and a domain change would strand existing users' data (they'd need Back up → Import).
+- Icons: `public/favicon.svg` is the master. `apple-touch-icon.png` (180px), `icon-192.png` and `icon-512.png` are the same mark on an opaque `#F4F7FB` tile for home screens, linked from `index.html` and `site.webmanifest`. Remake them, and `LogoIcon`, if the favicon changes. The manifest uses `display: browser`, so it only sets the icon and name.
 - Link previews: `<meta>` description and Open Graph / Twitter tags in `index.html`, with `public/og-image.png` (1200×630). `docs/screenshot.png` is the README screenshot. Both show the "Ada Tan" sample CV; retake them after visible UI changes.
 
 ## Design references (`/design`)
@@ -283,6 +284,6 @@ Candidates for future work, roughly by value. None of these are started.
 
 **Engineering**
 
-4. **Offline / installable (PWA).** Fonts are already self-hosted; add a web app manifest and a service worker.
+4. **Offline / installable (PWA).** Fonts are already self-hosted; `site.webmanifest` exists for the icons; switch its `display` to `standalone` and add a service worker.
 
 Suggested next: 2 (gap detection).
