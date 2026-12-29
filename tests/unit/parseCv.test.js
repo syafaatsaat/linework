@@ -143,6 +143,81 @@ describe('parseCv', () => {
     ])
   })
 
+  it('reads the header when the name is styled as a heading', () => {
+    const line = (text, extra = {}) => ({ text, parts: [text], bullet: false, ...extra })
+    const { data, notes } = parseCv([
+      line('Ada Tan', { heading: true }),
+      line('ada@example.com | +65 8123 4567 | LinkedIn | ada.dev | GitHub | Singapore', {
+        links: [
+          { text: 'LinkedIn', url: 'https://www.linkedin.com/in/adatan' },
+          { text: 'ada.dev', url: 'https://www.ada.dev' },
+          { text: 'GitHub', url: 'https://github.com/adatan' },
+        ],
+      }),
+      line('Summary', { heading: true }),
+      line('Engineer.'),
+    ])
+    expect(data.committed.general[0]).toEqual({
+      name: 'Ada Tan',
+      email: 'ada@example.com',
+      phone: '+65 8123 4567',
+      country: 'Singapore',
+      linkedin: 'linkedin.com/in/adatan',
+      github: 'github.com/adatan',
+      portfolio: 'ada.dev',
+      summary: 'Engineer.',
+    })
+    expect(notes).toEqual([])
+  })
+
+  it('still skips unknown sections after the contact details', () => {
+    const line = (text, extra = {}) => ({ text, parts: [text], bullet: false, ...extra })
+    const { data, notes } = parseCv([
+      line('Curriculum Vitae', { heading: true }),
+      line('Ada Tan', { heading: true }),
+      line('Email me | +65 8123 4567', { links: [{ text: 'Email me', url: 'mailto:ada@example.com?subject=Hi' }] }),
+      line('Key Strengths', { heading: true }),
+      line('A long line about strengths that must not end up as the summary.'),
+    ])
+    expect(data.committed.general[0]).toMatchObject({ name: 'Ada Tan', email: 'ada@example.com', summary: '' })
+    expect(notes).toContain("Skipped sections Linework doesn't have: Key Strengths.")
+  })
+
+  it('reads a plain bullet list of projects, with links showing or behind text', () => {
+    const line = (text, extra = {}) => ({ text, parts: [text], bullet: true, ...extra })
+    const { data } = parseCv([
+      line('Projects (all built end to end with Claude Code)', { heading: true, bullet: false }),
+      line('Linework: CV builder that runs in the browser. github.com/ada/linework'),
+      line('Memory Legends: See See: a memory game. github.com/ada/memory-legends-see-see'),
+      line('Holo Vault – a shopping app. GitHub', { links: [{ text: 'GitHub', url: 'https://github.com/ada/holo-vault' }] }),
+    ])
+    expect(data.headings).toEqual({ projects: 'Projects (all built end to end with Claude Code)' })
+    expect(data.committed.projects).toEqual([
+      { name: 'Linework', link: 'github.com/ada/linework', description: 'CV builder that runs in the browser.' },
+      { name: 'Memory Legends: See See', link: 'github.com/ada/memory-legends-see-see', description: 'a memory game.' },
+      { name: 'Holo Vault', link: 'github.com/ada/holo-vault', description: 'a shopping app.' },
+    ])
+  })
+
+  it('uses the address behind a linked project name', () => {
+    const { data } = parseCv([
+      { text: 'Projects', parts: ['Projects'], bullet: false, heading: true },
+      { text: 'Linework', parts: ['Linework'], bullet: false, links: [{ text: 'Linework', url: 'https://linework.example.com/' }] },
+      { text: 'Built the editor', parts: ['Built the editor'], bullet: true },
+    ])
+    expect(data.committed.projects).toEqual([{ name: 'Linework', link: 'linework.example.com', description: 'Built the editor' }])
+  })
+
+  it('recognises headings that end like a standard one, merging repeats', () => {
+    const line = (text, extra = {}) => ({ text, parts: [text], bullet: false, ...extra })
+    const testing = [line('Software Testing Experience', { heading: true }), line('Tester, Ubisoft | May 2015 to Aug 2015')]
+    expect(parseCv(testing).data.headings).toEqual({ exp: 'Software Testing Experience' })
+
+    const both = parseCv([...testing, line('Other Experience', { heading: true }), line('Intern, SIT | Jan 2022 to Jul 2022')])
+    expect(both.data.committed.exp.map((r) => r.company)).toEqual(['Ubisoft', 'SIT'])
+    expect(both.data.headings).toBeUndefined()
+  })
+
   it('notes missing contact details', () => {
     const result = parseCv([{ text: 'Sam Lee', parts: ['Sam Lee'], bullet: false, title: true }])
     expect(result.notes).toContain("Couldn't find your email, phone. Add them in General.")

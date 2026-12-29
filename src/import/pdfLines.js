@@ -1,13 +1,15 @@
 // Turns PDF.js text items into reading-order lines for parseCv.
 //
 // Line shape (shared with readDocx):
-//   { text, parts, bullet, heading?, title?, size? }
+//   { text, parts, bullet, heading?, title?, size?, links? }
 // `parts` are the line's visually separate runs, e.g. a job title on the left
 // and its dates pushed to the right, so parsers can tell them apart.
+// `links` are its hyperlinks, [{ text, url }]: the address behind the text.
 
 const BULLET_GLYPH = /^[•●▪■◦‣∙·*–-]\s+/
+const LONE_GLYPH = /^[•●▪■◦‣∙·*–-]$/
 
-// pages: [{ items: [{ str, transform, width, height }] }]
+// pages: [{ items: [{ str, transform, width, height }], links?: [{ url, rect }] }]
 export function pdfItemsToLines(pages) {
   const raw = []
 
@@ -43,16 +45,35 @@ export function pdfItemsToLines(pages) {
       }
       const text = parts.join(' ').replace(/\s+/g, ' ').trim()
       if (!text || /^(page\s*)?\d+(\s*(of|\/)\s*\d+)?$/i.test(text)) continue // page numbers
-      raw.push({ text, parts, x: row.items[0].x, size: Math.max(...row.items.map((i) => i.size)) })
+      // A list marker can be set larger than its text, so it doesn't count
+      // toward the line's size, and the text's own left edge is kept.
+      const words = row.items.filter((i) => !LONE_GLYPH.test(i.str.trim()))
+      const size = Math.max(...(words.length ? words : row.items).map((i) => i.size))
+      const textX = words.length && words[0] !== row.items[0] ? words[0].x : null
+      const links = rowLinks(row, size, page.links ?? [])
+      raw.push({ text, parts, x: row.items[0].x, textX, size, ...(links.length && { links }) })
     }
   }
 
   return markBullets(raw)
 }
 
+// The links drawn over a row: their area ([left, bottom, right, top]) covers
+// the middle of its text. The link's text is the items inside the area.
+function rowLinks(row, size, links) {
+  const middle = row.y + size * 0.3
+  return links
+    .filter(({ rect }) => middle >= rect[1] && middle <= rect[3])
+    .map(({ url, rect }) => {
+      const inside = row.items.filter((i) => i.x + i.width / 2 >= rect[0] && i.x + i.width / 2 <= rect[2])
+      return { text: inside.map((i) => i.str).join('').trim(), url }
+    })
+}
+
 // List markers usually aren't in the text layer, so a line indented past the
 // body's left edge counts as a bullet. Wrapped bullet lines (starting in
-// lowercase) are joined back onto the bullet they continue.
+// lowercase, or lined up with the text of a bullet that has a marker) are
+// joined back onto the bullet they continue.
 function markBullets(lines) {
   const counts = new Map()
   for (const line of lines) {
@@ -62,10 +83,14 @@ function markBullets(lines) {
   const baseX = [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 0
 
   const out = []
+  let markedX = null // left edge of the current marked bullet's text
   for (const line of lines) {
     let { text } = line
+    const marked = BULLET_GLYPH.test(text)
+    const aligned = !marked && markedX !== null && Math.abs(line.x - markedX) < 2
+    if (!aligned) markedX = marked ? line.textX : null
     let bullet = false
-    if (BULLET_GLYPH.test(text)) {
+    if (marked) {
       text = text.replace(BULLET_GLYPH, '')
       bullet = true
     } else if (line.x > baseX + line.size * 0.8 && line.parts.length === 1) {
@@ -73,13 +98,14 @@ function markBullets(lines) {
     }
 
     const prev = out.at(-1)
-    if (bullet && prev?.bullet && /^[a-z]/.test(text) && !BULLET_GLYPH.test(line.text)) {
+    if (aligned || (bullet && prev?.bullet && /^[a-z]/.test(text) && !marked)) {
       prev.text += ' ' + text
       prev.parts = [prev.text]
+      if (line.links) prev.links = [...(prev.links ?? []), ...line.links]
       continue
     }
     const parts = bullet ? [text] : line.parts
-    out.push({ text, parts, bullet, size: line.size })
+    out.push({ text, parts, bullet, size: line.size, ...(line.links && { links: line.links }) })
   }
   return out
 }

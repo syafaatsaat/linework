@@ -2,6 +2,7 @@ import JSZip from 'jszip'
 import { fromCustomProperties } from '../cv/embedded.js'
 
 const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'
+const R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
 const BULLET_GLYPH = /^[•●▪■◦‣∙·*–-]\s+/
 
 // Reads a .docx: the Linework data embedded by our own export when present,
@@ -13,8 +14,20 @@ export async function readDocx(buffer) {
 
   return {
     embedded: await readEmbedded(zip),
-    lines: paragraphsToLines(new DOMParser().parseFromString(xml, 'application/xml')),
+    lines: paragraphsToLines(new DOMParser().parseFromString(xml, 'application/xml'), await readLinkTargets(zip)),
   }
+}
+
+// Hyperlinks name their address by id; the addresses are in a separate file.
+async function readLinkTargets(zip) {
+  const targets = new Map()
+  const xml = await zip.file('word/_rels/document.xml.rels')?.async('string')
+  if (!xml) return targets
+  const doc = new DOMParser().parseFromString(xml, 'application/xml')
+  for (const rel of doc.getElementsByTagName('Relationship')) {
+    if (rel.getAttribute('TargetMode') === 'External') targets.set(rel.getAttribute('Id'), rel.getAttribute('Target'))
+  }
+  return targets
 }
 
 async function readEmbedded(zip) {
@@ -29,7 +42,7 @@ async function readEmbedded(zip) {
 }
 
 // Every paragraph in document order, including those inside table cells.
-function paragraphsToLines(doc) {
+function paragraphsToLines(doc, targets) {
   const lines = []
 
   for (const p of doc.getElementsByTagNameNS(W, 'p')) {
@@ -39,13 +52,35 @@ function paragraphsToLines(doc) {
     // Text runs, tabs and line breaks, in order. A tab separates parts
     // (e.g. a title and its right-aligned dates); a break starts a new line.
     let text = ''
+    const links = [] // { text, url, piece }: piece is the line it's on
+    const addLink = (url, linkText) => {
+      const link = { text: linkText, url, piece: text.split('\n').length - 1 }
+      if (url) links.push(link)
+      return link
+    }
+    // Links are either <w:hyperlink> elements or HYPERLINK fields, whose
+    // address and visible text sit in runs between fldChar markers.
+    let instruction = null
+    let fieldLink = null
     for (const node of p.getElementsByTagNameNS(W, '*')) {
-      if (node.localName === 't') text += node.textContent
+      if (node.localName === 'hyperlink') {
+        const linkText = [...node.getElementsByTagNameNS(W, 't')].map((t) => t.textContent).join('')
+        addLink(targets.get(node.getAttributeNS(R, 'id')), linkText.trim())
+      } else if (node.localName === 'fldChar') {
+        const type = node.getAttributeNS(W, 'fldCharType')
+        if (type === 'begin') instruction = ''
+        else if (type === 'separate') fieldLink = addLink(instruction?.match(/HYPERLINK\s+"([^"]+)"/i)?.[1], '')
+        else fieldLink = null
+      } else if (node.localName === 'instrText') instruction += node.textContent
+      else if (node.localName === 't') {
+        text += node.textContent
+        if (fieldLink) fieldLink.text += node.textContent
+      }
       else if (node.localName === 'tab' && node.parentNode.localName === 'r') text += '\t'
       else if (node.localName === 'br' || node.localName === 'cr') text += '\n'
     }
 
-    for (const piece of text.split('\n')) {
+    for (const [index, piece] of text.split('\n').entries()) {
       const parts = piece
         .split(/\t+/)
         .map((s) => s.replace(/\s+/g, ' ').trim())
@@ -54,12 +89,14 @@ function paragraphsToLines(doc) {
       let joined = parts.join(' ')
       const bullet = listItem || BULLET_GLYPH.test(joined)
       if (bullet) joined = joined.replace(BULLET_GLYPH, '')
+      const pieceLinks = links.filter((l) => l.piece === index).map(({ text, url }) => ({ text: text.trim(), url }))
       lines.push({
         text: joined,
         parts: bullet ? [joined] : parts,
         bullet,
         heading: /^heading/i.test(style),
         title: /^title$/i.test(style),
+        ...(pieceLinks.length && { links: pieceLinks }),
       })
     }
   }

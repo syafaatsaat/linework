@@ -14,7 +14,11 @@ export async function readPdf(buffer) {
     const pages = []
     for (let n = 1; n <= doc.numPages; n++) {
       const page = await doc.getPage(n)
-      pages.push(await page.getTextContent())
+      const [{ items }, annotations] = await Promise.all([page.getTextContent(), page.getAnnotations()])
+      const links = annotations
+        .filter((a) => a.subtype === 'Link' && (a.url || a.unsafeUrl))
+        .map((a) => ({ url: a.url || a.unsafeUrl, rect: a.rect }))
+      pages.push({ items, links })
     }
     const { info } = await doc.getMetadata().catch(() => ({}))
     return { lines: pdfItemsToLines(pages), producer: info?.Producer ?? '' }

@@ -1,4 +1,5 @@
-import { matchAnnotatedHeading, matchHeading } from '../lib/headings.js'
+import { bareUrl } from '../lib/format.js'
+import { matchAnnotatedHeading, matchHeading, matchLooseHeading } from '../lib/headings.js'
 import { PROFICIENCY_LEVELS, SECTION_TYPES, SUMMARY_MAX } from '../sections/types.js'
 
 // Rule-based mapping from extracted lines (see pdfLines.js) to Linework's
@@ -29,7 +30,10 @@ const words = (s) => s.split(/\s+/).filter(Boolean).length
 // "JAMIE RIVERA" → "Jamie Rivera"; mixed-case names are left alone.
 const fixCaps = (s) => (/[a-z]/.test(s) ? s : s.toLowerCase().replace(/(^|[\s'-])\p{L}/gu, (c) => c.toUpperCase()))
 
-function headingKey(line, bodySize) {
+// Titles above the name or contact details that are neither.
+const HEADER_LABEL = /^(contact|contact (details|information|info)|personal (details|information)|curriculum vitae|cv|r[eé]sum[eé])$/i
+
+function headingKey(line, bodySize, headingSizes) {
   if (line.bullet) return null
   const key = matchHeading(line.text)
   if (key) return key
@@ -38,6 +42,9 @@ function headingKey(line, bodySize) {
   const large = line.size > bodySize * 1.05
   const annotated = line.heading || large ? matchAnnotatedHeading(line.text) : null
   if (annotated) return annotated
+  // "Software Testing Experience": set like the CV's other headings.
+  const loose = line.heading || headingSizes.has(line.size) ? matchLooseHeading(line.text) : null
+  if (loose) return loose
   // An unrecognised heading: a Word heading style, or (in a PDF) a short
   // all-caps line set larger than the body text. Size matters so a company
   // name written in capitals isn't mistaken for a heading.
@@ -67,18 +74,32 @@ function splitSections(lines) {
   const buckets = { header: [] }
   const appearance = []
   const skipped = []
-  const headings = {} // headings with a note after them, kept as written
+  const headings = {} // non-standard headings, kept as written
   let current = 'header'
   const sizes = lines.map((l) => l.size).filter(Boolean).sort((a, b) => a - b)
   const bodySize = sizes[Math.floor(sizes.length / 2)] ?? Infinity
+  const headingSizes = new Set(
+    lines.filter((l) => l.size > bodySize * 1.05 && matchHeading(l.text)).map((l) => l.size),
+  )
   for (const line of lines) {
-    const key = headingKey(line, bodySize)
+    const key = headingKey(line, bodySize, headingSizes)
+    // A name (or job title) styled as a heading isn't a section: until the
+    // contact details turn up, unrecognised headings belong to the header.
+    const inHeader = current === 'header' && !buckets.header.some((l) => EMAIL.test(l.text) || PHONE.test(l.text))
+    if (key === 'skip' && inHeader && !matchHeading(line.text)) {
+      buckets.header.push(line)
+      continue
+    }
     if (key) {
       current = key
       if (key === 'skip') skipped.push(fixCaps(line.text.trim()))
       else if (!appearance.includes(key)) {
         appearance.push(key)
         if (key !== 'summary' && !matchHeading(line.text)) headings[key] = line.text.trim()
+      } else if (headings[key] !== line.text.trim()) {
+        // Two sections merged into one ("Testing Experience", "Other
+        // Experience"): neither wording fits both, so use the standard one.
+        delete headings[key]
       }
       buckets[key] ??= []
       continue
@@ -88,9 +109,40 @@ function splitSections(lines) {
   return { buckets, appearance, skipped, headings }
 }
 
+// ---------- Links ----------
+
+// Words that only label a link, so they aren't part of a name or description.
+const LINK_LABEL = /^(link|url|demo|live|live (demo|site)|site|web ?site|portfolio|linked ?in|git ?hub|repo|repository|code|source|source code|view|view (project|code|site|demo)|e-?mail|phone)$/i
+
+// The web addresses behind hyperlinks, leaving out mailto:, tel: and the like.
+const webLinks = (links) => links.filter((l) => /^https?:/i.test(l.url)).map((l) => bareUrl(l.url))
+
+// A link in an entry's text, with emails ignored.
+const findLink = (text) => text.replace(new RegExp(EMAIL.source, 'g'), ' ').match(URL)?.[0] ?? ''
+
+const trimSeparators = (s) => s.replace(/^[\s|,·–—-]+|[\s|,·–—-]+$/g, '').trim()
+
+// An entry's link, showing in its text or behind a hyperlink, and a function
+// that removes it (or its label, "GitHub") from the text.
+function entryLink(text, links) {
+  const shown = findLink(text)
+  const labels = links.map((l) => l.text).filter((t) => LINK_LABEL.test(t))
+  const strip = (s) => {
+    let out = shown ? s.replace(shown, '') : s
+    for (const label of labels) {
+      // Only as a separate piece: "Linework | GitHub", "Linework (GitHub)".
+      const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+      out = out.replace(new RegExp(`\\(${escaped}\\)|(^|[|,·–—.-]\\s*)${escaped}(?=\\s*($|[|,·–—]))`), (m) => (m.startsWith('.') ? '.' : ''))
+    }
+    return trimSeparators(out)
+  }
+  return { link: shown || webLinks(links)[0] || '', strip }
+}
+
 // ---------- Header (name and contact details) ----------
 
-function parseHeader(lines, notes) {
+function parseHeader(headerLines, notes) {
+  const lines = headerLines.filter((l) => !HEADER_LABEL.test(l.text.replace(/:$/, '').trim()))
   const row = { name: '', email: '', phone: '', country: '', linkedin: '', github: '', portfolio: '', summary: '' }
   const isContact = (l) => EMAIL.test(l.text) || PHONE.test(l.text) || /linkedin\.com|https?:\/\/|www\./i.test(l.text)
 
@@ -98,23 +150,31 @@ function parseHeader(lines, notes) {
   // ("Muhammad Nur Syafaat Bin Mohamed Saat"); a sentence is longer and smaller.
   const nameLine =
     lines.find((l) => l.title) ??
+    lines.find((l) => l.heading && !isContact(l)) ??
     [...lines]
       .filter((l) => !isContact(l) && words(l.text) <= 8)
       .sort((a, b) => (b.size ?? 0) - (a.size ?? 0))[0]
   row.name = fixCaps(nameLine?.text.trim() ?? '')
 
-  const contactLines = lines.filter(isContact)
+  // Linked words with no address showing ("LinkedIn | GitHub") are contact
+  // details too, but not a paragraph that happens to contain a link.
+  const contactLines = lines.filter((l) => isContact(l) || (l !== nameLine && l.links && words(l.text) < 8))
   const contact = contactLines.map((l) => l.text).join(' | ')
-  row.email = contact.match(EMAIL)?.[0] ?? ''
-  row.phone = contact.replace(EMAIL, ' ').match(PHONE)?.[0].trim() ?? ''
-  const urls = contact.replace(new RegExp(EMAIL.source, 'g'), ' ').match(URL) ?? []
+  const links = lines.flatMap((l) => l.links ?? [])
+  const linked = (scheme) => links.find((l) => l.url.toLowerCase().startsWith(scheme))?.url.slice(scheme.length).split('?')[0] ?? ''
+  row.email = contact.match(EMAIL)?.[0] ?? linked('mailto:')
+  row.phone = contact.replace(EMAIL, ' ').match(PHONE)?.[0].trim() ?? linked('tel:')
+  // Addresses showing in the text first, then the ones behind links.
+  const urls = [...(contact.replace(new RegExp(EMAIL.source, 'g'), ' ').match(URL) ?? []), ...webLinks(links)]
   row.linkedin = urls.find((u) => /linkedin\.com/i.test(u)) ?? ''
   row.github = urls.find((u) => /github\.com/i.test(u)) ?? ''
   row.portfolio = urls.find((u) => !/linkedin\.com|github\.com/i.test(u)) ?? ''
 
   // Country: a short plain-word token on a contact line, e.g. "… | Singapore".
   for (const line of contactLines) {
+    const linkTexts = (line.links ?? []).map((l) => l.text)
     for (const token of line.text.split(/\s*[|•·]\s*/)) {
+      if (linkTexts.includes(token.trim()) || LINK_LABEL.test(token.trim())) continue
       if (!EMAIL.test(token) && !/\d|\.|\//.test(token) && /^[A-Za-z][A-Za-z ,'-]*$/.test(token) && words(token) <= 3) {
         row.country = token.trim()
         break
@@ -155,7 +215,7 @@ function toEntries(lines) {
   const entries = []
   let cur = null
   const start = () => {
-    cur = { head: [], body: [], bullets: [], range: null, date: '' }
+    cur = { head: [], body: [], bullets: [], links: [], range: null, date: '' }
     entries.push(cur)
   }
 
@@ -163,6 +223,7 @@ function toEntries(lines) {
     if (line.bullet) {
       if (!cur) start()
       cur.bullets.push(line.text)
+      cur.links.push(...(line.links ?? []))
       continue
     }
 
@@ -176,17 +237,41 @@ function toEntries(lines) {
     const lastBody = cur?.body.at(-1)
     if (text && lastBody && (!/[.!?]$/.test(lastBody) || /^[a-z]/.test(text)) && !range && !datePart) {
       cur.body[cur.body.length - 1] += ' ' + text // wrapped paragraph line
+      cur.links.push(...(line.links ?? []))
       continue
     }
 
     const isBody = words(text) > 12 || (/[.!?]$/.test(text) && words(text) > 6)
     const hasDate = range || datePart
     if (!cur || cur.bullets.length || (cur.body.length && !isBody) || (hasDate && (cur.range || cur.date))) start()
+    cur.links.push(...(line.links ?? []))
     if (range) cur.range = range
     if (datePart) cur.date = toMonth(datePart)
     if (text) (isBody ? cur.body : cur.head).push(text)
   }
   return entries.filter((e) => e.head.length || e.body.length || e.bullets.length)
+}
+
+const allBullets = (lines) => lines.length > 0 && lines.every((l) => l.bullet)
+
+// For sections often written as a plain bullet list (certifications, awards…):
+// with no title lines, each bullet is an entry of its own.
+const listEntries = (lines) =>
+  allBullets(lines) ? lines.flatMap((l) => toEntries([{ ...l, bullet: false }])) : toEntries(lines)
+
+// A project on one line: "Linework: a CV builder. github.com/ada/linework".
+function projectFromLine(line) {
+  const { link, strip } = entryLink(line.text, line.links ?? [])
+  const text = strip(line.text)
+  const splits = [...text.matchAll(/:\s+|\s+[|–—-]\s+/g)].map((m) => [text.slice(0, m.index), text.slice(m.index + m[0].length)])
+  // A name can contain a colon itself ("Memory Legends: See See: a memory
+  // game"), so prefer the split where the name matches the link's last part.
+  const letters = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, '')
+  const slug = letters(link.split('/').filter(Boolean).at(-1) ?? '')
+  const linkText = line.links?.find((l) => l.text && text.startsWith(l.text))?.text
+  const split = splits.find(([name]) => letters(name) === slug || name === linkText) ?? splits[0]
+  if (split && words(split[0]) <= 8) return { name: split[0], link, description: split[1] }
+  return words(text) <= 8 ? { name: text, link, description: '' } : { name: '', link, description: text }
 }
 
 // "Engineer at Acme" / "Engineer | Acme" / "Engineer, Acme" → ["Engineer", "Acme"]
@@ -225,9 +310,6 @@ function roles(lines, titleWords) {
 
 const VOLUNTEER_ROLE = new RegExp(`${JOB_TITLE.source}|\\b(volunteer|mentor|coach|organi[sz]er|member|treasurer|secretary|chair(?:person)?|ambassador|helper|leader)s?\\b`, 'i')
 
-// A link in an entry, with emails ignored.
-const findLink = (text) => text.replace(new RegExp(EMAIL.source, 'g'), ' ').match(URL)?.[0] ?? ''
-
 const parsers = {
   exp(lines) {
     return roles(lines, JOB_TITLE).map(({ title, org, details, from, until }) => ({
@@ -250,7 +332,7 @@ const parsers = {
   },
 
   awards(lines) {
-    return toEntries(lines).map((e) => {
+    return listEntries(lines).map((e) => {
       // Name, then issuer; any further line, or one ending like a sentence,
       // is a description (often too short to be read as body text).
       const sentence = (h) => /[.!?]$/.test(h)
@@ -267,16 +349,16 @@ const parsers = {
   },
 
   publications(lines) {
-    return toEntries(lines).map((e) => {
-      const link = findLink([...e.head, ...e.body, ...e.bullets].join(' '))
-      const head = e.head.map((h) => (link ? h.replace(link, '') : h).replace(/^[\s|–—-]+|[\s|–—-]+$/g, '').trim()).filter(Boolean)
+    return listEntries(lines).map((e) => {
+      const { link, strip } = entryLink([...e.head, ...e.body, ...e.bullets].join(' '), e.links)
+      const head = e.head.map(strip).filter(Boolean)
       const [title, publisher] = headPair(head)
       return { title, publisher, date: e.date || e.range?.to || e.range?.from || '', link }
     })
   },
 
   edu(lines, notes) {
-    return toEntries(lines).map((e) => {
+    return listEntries(lines).map((e) => {
       let head = e.head
       if (head.length === 1) head = splitPair(head[0]).filter(Boolean)
       const title = head.find((h) => DEGREE.test(h)) ?? head[0] ?? ''
@@ -291,10 +373,10 @@ const parsers = {
   },
 
   projects(lines) {
+    if (allBullets(lines)) return lines.map(projectFromLine)
     return toEntries(lines).map((e) => {
       const all = [...e.head, ...e.body, ...e.bullets]
-      const link = findLink(all.join(' '))
-      const strip = (s) => (link ? s.replace(link, '') : s).replace(/^[\s|–—-]+|[\s|–—-]+$/g, '').trim()
+      const { link, strip } = entryLink(all.join(' '), e.links)
       return {
         name: strip(e.head[0] ?? ''),
         link,
@@ -304,7 +386,7 @@ const parsers = {
   },
 
   certs(lines) {
-    return toEntries(lines).map((e) => {
+    return listEntries(lines).map((e) => {
       const [name, issuer] = headPair(e.head)
       return { name, issuer, dateEarned: e.date || e.range?.to || e.range?.from || '' }
     })

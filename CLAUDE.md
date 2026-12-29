@@ -52,7 +52,7 @@ Every section except General has a "Heading on CV" field at the top of its form,
 
 - It follows draft/committed like the entries (`draftHeading` / `heading` in the section state) and is capped at 80 characters. Only custom headings are saved, as `headings: { [key]: text }`, which backups and a DOCX's embedded data also carry. `buildBlocks()` applies them, so every output agrees.
 - `src/lib/headings.js` recognises headings for both Import and the field's suggestion, which appears when an ATS may not recognise the wording. It's advice only.
-- PDF import recognises a standard heading with a note after it (brackets, dash, colon) if it's styled as a heading, and keeps the wording. A fully custom heading ("Things I built") can't be recognised in a PDF; DOCX exports and backups restore it exactly.
+- Import (PDF, and Word files from elsewhere) recognises a standard heading with a note after it (brackets, dash, colon) if it's styled as a heading, and keeps the wording. The same goes for one that ends like a standard heading ("Software Testing Experience"); if two such headings land in one section, it gets the standard heading. A fully custom heading ("Things I built") can't be recognised in a PDF; DOCX exports and backups restore it exactly.
 - Edit focuses the first entry's field, not the heading.
 
 ## Writing hints
@@ -129,6 +129,14 @@ A "Job match" toggle beside "Parser view" swaps the sheet for a panel where you 
 - **Back up** (desktop header; "Back up CV" in the mobile Sections sheet) downloads `First_Last_CV_backup_YYYY-MM-DD.json`. It holds the saved CV (order, committed data and import "check" flags) in a small envelope: `{ format: 'linework-backup', version: 1, savedAt, cv }` (`src/cv/backup.js`).
 - **Restore** goes through Import, which accepts `.json` backups as well as PDF and DOCX, and restores them exactly. Other JSON files and backups from a newer version are rejected with a message. Import's Undo covers a restore too.
 - Downloads (DOCX and backup) share `downloadBlob()` in `src/lib/download.js`.
+
+## Import parsing
+
+`readDocx.js` / `readPdf.js` + `pdfLines.js` turn a file into lines, and `parseCv.js` maps those to sections by rules.
+
+- Hyperlinks: lines carry `links: [{ text, url }]` (Word hyperlinks and HYPERLINK fields, PDF link annotations). An address showing in the text wins; otherwise the one behind the text is used ("LinkedIn", a linked project name).
+- Until contact details turn up, an unrecognised heading belongs to the header, because many CVs style the name as Heading 1.
+- When projects, education, certifications, awards or publications are a plain bullet list, each bullet is its own entry.
 
 ## Layout
 

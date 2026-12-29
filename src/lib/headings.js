@@ -41,6 +41,17 @@ export function matchAnnotatedHeading(text) {
   return end > 0 ? matchHeading(text.slice(0, end)) : null
 }
 
+// The section for a short heading that ends like a standard one, such as
+// "Software Testing Experience" or "Web Projects", or null. A guess, so import
+// only uses it on lines styled as headings.
+export function matchLooseHeading(text) {
+  const name = normalizeHeading(text.split(/[([|:]/)[0]).split(' ')
+  if (name.length > 5) return null
+  if (name.some((word) => /^volunteer/.test(word))) return 'volunteer'
+  const key = matchHeading(name.at(-1))
+  return key === 'skip' ? null : key
+}
+
 // Advice for a custom heading, in the shape Field's `review` expects.
 export function headingHints(sectionKey, standard, text) {
   if (!text.trim() || text.trim() === standard) return []

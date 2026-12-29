@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
+import { Document, ExternalHyperlink, HeadingLevel, Packer, Paragraph, TextRun } from 'docx'
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs'
 import { full } from '../fixtures.js'
 import { headings, open, sample, sheet } from './helpers.js'
@@ -96,6 +97,38 @@ test('DOCX downloads as First_Last_CV.docx and imports back exactly', async ({ p
   expect(saved.order).toEqual(sample.order)
   expect(saved.committed).toEqual(sample.committed)
   expect(saved.review).toEqual([])
+})
+
+test('a Word CV from elsewhere imports its name, contact details, hidden links and custom headings', async ({ page }) => {
+  const link = (text, url) => new ExternalHyperlink({ link: url, children: [new TextRun(text)] })
+  const heading = (text, level) => new Paragraph({ heading: level, children: [new TextRun(text)] })
+  const doc = new Document({
+    sections: [
+      {
+        children: [
+          heading('Sam Lee', HeadingLevel.HEADING_1),
+          new Paragraph({
+            children: [
+              new TextRun('sam@example.com | +65 8000 1111 | Singapore | '),
+              link('LinkedIn', 'https://www.linkedin.com/in/samlee'),
+              new TextRun(' | '),
+              link('GitHub', 'https://github.com/samlee'),
+            ],
+          }),
+          heading('Projects (all built end to end with Claude Code)', HeadingLevel.HEADING_2),
+          new Paragraph({ bullet: { level: 0 }, children: [link('Tracker', 'https://tracker.example.com'), new TextRun(': logs habits.')] }),
+        ],
+      },
+    ],
+  })
+  const dialog = await importFile(page, { name: 'sam.docx', mimeType: 'application/octet-stream', buffer: await Packer.toBuffer(doc) })
+  await dialog.getByRole('button', { name: 'Import' }).click()
+  await expect(sheet(page)).toContainText('Sam Lee')
+  await expect(sheet(page)).toContainText('sam@example.com | +65 8000 1111 | Singapore')
+  await expect(sheet(page)).toContainText('linkedin.com/in/samlee | github.com/samlee')
+  expect(await headings(page)).toContain('Projects (all built end to end with Claude Code)')
+  await expect(sheet(page)).toContainText('tracker.example.com')
+  await expect(sheet(page)).toContainText('logs habits.')
 })
 
 test('import rejects unsupported files with a message', async ({ page }) => {
