@@ -71,11 +71,6 @@
   color: var(--muted);
 }
 
-/* Half a phone-width row is too narrow for two selects: give dates a full row. */
-.m-app .field--month {
-  grid-column: 1 / -1;
-}
-
 /* 16px inputs stop iOS zooming in on focus. */
 .m-app .field input,
 .m-app .field textarea,

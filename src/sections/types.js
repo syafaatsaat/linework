@@ -53,6 +53,7 @@ export const SECTION_TYPES = {
       primary: r.name,
       secondary: joinParts([r.email, r.phone, r.country]),
       meta: joinParts([bareUrl(r.linkedin), bareUrl(r.github), bareUrl(r.portfolio)]),
+      body: r.summary,
     }),
   },
 

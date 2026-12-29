@@ -37,6 +37,11 @@ test.describe('editing', () => {
     await expect(page.getByLabel('Full name')).toHaveValue('Ada Tan')
   })
 
+  test('the submitted view of General includes the summary text', async ({ page }) => {
+    await open(page, sample)
+    await expect(page.locator('.panel .summary-body')).toHaveText(sample.committed.general[0].summary)
+  })
+
   test('summary counter warns near the limit and stops at 400', async ({ page }) => {
     const summary = page.getByLabel('Summary (optional)')
     const counter = page.locator('#general-0-summary-count')

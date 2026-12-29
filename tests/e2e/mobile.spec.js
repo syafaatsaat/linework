@@ -76,6 +76,15 @@ test('the Export sheet offers PDF and DOCX', async ({ page }) => {
   expect(download.suggestedFilename()).toBe('Ada_Tan_CV.docx')
 })
 
+test('the form is a single column, so emails and links fit', async ({ page }) => {
+  await open(page, sample)
+  await page.locator('.m-bar-main').click()
+  const boxes = await page.locator('.entry .field').evaluateAll((els) => els.map((el) => el.getBoundingClientRect()))
+  expect(boxes.length).toBe(8)
+  expect(new Set(boxes.map((b) => Math.round(b.width))).size).toBe(1)
+  expect(await page.getByLabel('Email').evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
+})
+
 test('inputs are 16px and controls are at least 44px tall', async ({ page }) => {
   await open(page)
   const sizes = await page.locator('input, textarea, select').evaluateAll((els) => els.map((el) => getComputedStyle(el).fontSize))

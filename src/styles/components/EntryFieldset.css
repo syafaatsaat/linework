@@ -36,9 +36,7 @@
   margin-right: auto;
 }
 
-/* Below 360px two field columns get too cramped. */
-@media (max-width: 359px) {
-  .entry-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
+/* On phones half a row cuts off emails and links: one field per row. */
+.m-app .entry-grid {
+  grid-template-columns: minmax(0, 1fr);
 }
