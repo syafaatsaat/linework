@@ -35,7 +35,6 @@ export default function SectionTabs({ order, active, sections, onSelect, onMove,
 
   const status = (key) => {
     if (sections[key].review) return 'check'
-    if (SECTION_TYPES[key].pinned) return 'pinned'
     return sections[key].editing ? 'editing' : 'submitted'
   }
   const tab = (key) => (

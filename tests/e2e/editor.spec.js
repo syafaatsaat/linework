@@ -58,6 +58,15 @@ test.describe('editing', () => {
     await expect(counter).toHaveText('400 / 400 · limit reached')
   })
 
+  test('tabs show their status as a mark, spelled out for screen readers', async ({ page }) => {
+    await open(page, { ...sample, review: ['edu'] })
+    await expect(tab(page, 'Skills')).toHaveAccessibleName(/^02 submitted\s*Skills$/)
+    await expect(tab(page, 'Education')).toHaveAccessibleName(/^04 check\s*Education$/)
+    await tab(page, 'Skills').click()
+    await page.getByRole('button', { name: 'Edit', exact: true }).click()
+    await expect(tab(page, 'Skills')).toHaveAccessibleName(/^02 editing\s*Skills$/)
+  })
+
   test('submitted data survives a reload; drafts do not', async ({ page }) => {
     await page.getByLabel('Full name').fill('Ada Tan')
     await page.getByLabel('Email').fill('ada@example.com')

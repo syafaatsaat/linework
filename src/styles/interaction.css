@@ -47,6 +47,7 @@ button,
     .btn-split-end,
     .btn-accent-outline,
     .btn-add,
+    .btn-quiet,
     .tab-add,
     .btn-toggle:not(.btn-toggle--on),
     .m-bar-main:not(.btn-toggle--on),
@@ -93,6 +94,7 @@ button,
   :is(
       .btn-accent-outline,
       .btn-add,
+      .btn-quiet,
       .tab-add,
       .btn-toggle:not(.btn-toggle--on),
       .m-bar-main:not(.btn-toggle--on),
@@ -127,7 +129,7 @@ button,
     text-decoration-thickness: 2px;
   }
 
-  .btn-link:not(:disabled):hover {
+  :is(.btn-link, .btn-quiet):not(:disabled):hover {
     color: var(--ink);
   }
 

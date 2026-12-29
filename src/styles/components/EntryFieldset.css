@@ -16,7 +16,7 @@
 .entry-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+  gap: 16px;
 }
 
 .entry-actions {
@@ -26,7 +26,7 @@
   justify-content: flex-end;
   gap: 8px;
   /* Same spacing as between fields (.entry-grid gap). */
-  margin-top: 14px;
+  margin-top: 16px;
 }
 
 /* Earlier/Later sit on the left, Remove entry on the right. */

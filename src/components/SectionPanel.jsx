@@ -124,11 +124,11 @@ export default function SectionPanel({ sectionKey, position, count, section, err
 
       {!compact && !type.pinned && (
         <div className="panel-position" data-focus-group>
-          <span>POSITION ON CV</span>
+          <span>Position on CV</span>
           {/* Accessible fallback for dragging the tabs. Position 1 belongs to General. */}
           <button
             type="button"
-            className="btn-small"
+            className="btn-quiet"
             aria-label="Move section earlier on the CV"
             disabled={position <= 2}
             onClick={(e) => move(position - 2, e)}
@@ -137,7 +137,7 @@ export default function SectionPanel({ sectionKey, position, count, section, err
           </button>
           <button
             type="button"
-            className="btn-small"
+            className="btn-quiet"
             aria-label="Move section later on the CV"
             disabled={position >= count}
             onClick={(e) => move(position, e)}

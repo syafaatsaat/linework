@@ -39,3 +39,7 @@
   align-items: flex-start;
   flex-wrap: wrap;
 }
+
+.header-reset {
+  margin-right: 8px;
+}

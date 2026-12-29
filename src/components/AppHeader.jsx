@@ -18,6 +18,8 @@ export default function AppHeader({ theme, onToggleTheme, onReset, importCv, onE
           <span className="logo-text">linework<span className="logo-accent">/cv</span></span>
         </div>
         <div className="header-actions">
+          {/* First and unboxed, away from the everyday buttons: it clears the CV. */}
+          <ResetButton onReset={onReset} className="btn-danger-link header-reset" />
           <ImportButton
             onImport={importCv.run}
             onReadingChange={importCv.setReading}
@@ -31,7 +33,6 @@ export default function AppHeader({ theme, onToggleTheme, onReset, importCv, onE
           <p className="sr-only" role="status">
             {backup.done ? 'Backup saved to your downloads.' : ''}
           </p>
-          <ResetButton onReset={onReset} className="btn-ghost" />
           <ThemeToggle theme={theme} onToggle={onToggleTheme} />
           <ExportButtons onPdf={onExportPdf} onDocx={onExportDocx} />
         </div>

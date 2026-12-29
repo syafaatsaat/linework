@@ -140,12 +140,12 @@ A "Job match" toggle beside "Parser view" swaps the sheet for a panel where you 
 
 ## Layout
 
-**Desktop (≥ ~960px):** header (logo: an A4 sheet under a dimension line + `linework/cv` with `/cv` in accent, theme toggle, export) → two columns: editor (`flex: 1 1 440px`, max 680px) and preview stage (max 620px, the sheet's width). Below 1096px they stack.
+**Desktop (≥ ~960px):** header (logo: an A4 sheet under a dimension line + `linework/cv` with `/cv` in accent, Reset, Import, Back up, theme toggle, export; Reset is a warn-coloured link set apart, since it clears the CV) → two columns: editor (`flex: 1 1 440px`, max 680px) and preview stage (max 620px, the sheet's width). Below 1096px they stack.
 
 Beside a form longer than the screen, the preview stays in view (`src/lib/useStickyPreview.js`): it moves with the page until its bottom (scrolling down) or top (scrolling up) shows, then CSS sticky holds it there.
 
 Editor column:
-1. Section tabs (wrapping row, each showing `⠿ 01 · status` + label), then "+ Add section".
+1. Section tabs (wrapping row, each showing `⠿ 01 ✓` + label, or `● editing` / `! check`; the same marks as the mobile chips), then "+ Add section".
 2. Hint: "Drag tabs to reorder the CV. General stays at the top."
 3. Active section panel: `SECTION 0N · EDITING/SUBMITTED`, title, Remove section (optional sections only), Edit/Submit toggle, position buttons, then fields, entries (dashed fieldsets) and "+ Add {noun}".
 4. ← Prev / `n / N submitted` / Next →

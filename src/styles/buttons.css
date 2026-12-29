@@ -129,6 +129,16 @@
   font-size: 13px;
 }
 
+.btn-quiet {
+  min-height: 44px;
+  padding: 0 8px;
+  background: transparent;
+  color: var(--muted);
+  border: 0;
+  border-radius: var(--radius);
+  font-size: 13px;
+}
+
 .btn-ghost--icon {
   justify-content: center;
   padding: 0;
