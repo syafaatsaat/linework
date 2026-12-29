@@ -145,7 +145,7 @@ A "Job match" toggle beside "Parser view" swaps the sheet for a panel where you 
 Beside a form longer than the screen, the preview stays in view (`src/lib/useStickyPreview.js`): it moves with the page until its bottom (scrolling down) or top (scrolling up) shows, then CSS sticky holds it there.
 
 Editor column:
-1. Section tabs (wrapping row, each showing `⠿ 01 ✓` + label, or `● editing` / `! check`; the same marks as the mobile chips), then "+ Add section".
+1. Section tabs (wrapping row, each showing a grip handle, `01 ✓` + label, or `● editing` / `! check`; the same `StatusMark` icons as the mobile chips), then "+ Add section".
 2. Hint: "Drag tabs to reorder the CV. General stays at the top."
 3. Active section panel: `SECTION 0N · EDITING/SUBMITTED`, title, Remove section (optional sections only), Edit/Submit toggle, position buttons, then fields, entries (dashed fieldsets) and "+ Add {noun}".
 4. ← Prev / `n / N submitted` / Next →
@@ -188,6 +188,8 @@ The grid background is four layered `linear-gradient`s (major and minor, horizon
 - A "210 mm" dimension line with arrowheads above the sheet.
 - A dashed accent border for "add" buttons.
 - Status labels in monospace.
+
+**Icons:** arrows, ticks, status marks and handles are SVGs from `Icons.jsx`, not text characters, so they look the same in every font.
 
 ## Accessibility
 

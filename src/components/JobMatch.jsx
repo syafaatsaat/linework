@@ -2,6 +2,7 @@ import { useDeferredValue, useEffect, useMemo, useState } from 'react'
 import { blocksToText } from '../cv/blocks.js'
 import { extractKeywords, matchKeywords } from '../cv/keywords.js'
 import { loadJSON, saveText } from '../lib/storage.js'
+import { CheckIcon, CloseIcon } from './Icons.jsx'
 
 const STORAGE_KEY = 'linework:job-ad'
 
@@ -56,8 +57,8 @@ export default function JobMatch({ blocks }) {
           <div className="job-match-meter" aria-hidden="true">
             <span style={{ width: `${(found.length / total) * 100}%` }} />
           </div>
-          <TermList title="Missing" terms={missing} mark="✕" kind="missing" empty="Nothing missing." />
-          <TermList title="Found" terms={found} mark="✓" kind="found" empty="None yet." />
+          <TermList title="Missing" terms={missing} Mark={CloseIcon} kind="missing" empty="Nothing missing." />
+          <TermList title="Found" terms={found} Mark={CheckIcon} kind="found" empty="None yet." />
           <p className="job-match-text">
             Add a missing term only where it’s true for you, in the ad’s own wording: Skills and Work Experience bullets
             are the usual places. Submit the section to update the match.
@@ -68,7 +69,7 @@ export default function JobMatch({ blocks }) {
   )
 }
 
-function TermList({ title, terms, mark, kind, empty }) {
+function TermList({ title, terms, Mark, kind, empty }) {
   const id = `job-match-${kind}`
   return (
     <div className="job-match-group">
@@ -79,9 +80,7 @@ function TermList({ title, terms, mark, kind, empty }) {
         <ul className="term-list" aria-labelledby={id}>
           {terms.map((term) => (
             <li key={term} className={`term term--${kind}`}>
-              <span className="term-mark" aria-hidden="true">
-                {mark}
-              </span>
+              <Mark size={12} strokeWidth={3} className="term-mark" />
               {term}
             </li>
           ))}

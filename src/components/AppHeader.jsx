@@ -28,7 +28,7 @@ export default function AppHeader({ theme, onToggleTheme, onReset, importCv, onE
           />
           {/* Restoring goes through Import, which reads backup files too. */}
           <button type="button" className="btn-ghost" onClick={backup.run}>
-            <FlashLabel on={backup.done} label="Back up" done="✓ Saved" />
+            <FlashLabel on={backup.done} label="Back up" check />
           </button>
           <p className="sr-only" role="status">
             {backup.done ? 'Backup saved to your downloads.' : ''}

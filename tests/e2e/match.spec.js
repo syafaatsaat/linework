@@ -16,8 +16,8 @@ test('shows which key terms of a pasted ad the CV uses', async ({ page }) => {
   await page.getByLabel('Job description').fill(AD)
 
   await expect(page.getByText('4 of 7 key terms found')).toBeVisible()
-  expect(await terms(page, 'missing')).toEqual(['✕GraphQL', '✕Jest', '✕Testing'])
-  expect(await terms(page, 'found')).toEqual(['✓Senior Frontend Engineer', '✓React', '✓TypeScript', '✓Playwright'])
+  expect(await terms(page, 'missing')).toEqual(['GraphQL', 'Jest', 'Testing'])
+  expect(await terms(page, 'found')).toEqual(['Senior Frontend Engineer', 'React', 'TypeScript', 'Playwright'])
 })
 
 test('updates when a section is submitted, and keeps the ad', async ({ page }) => {

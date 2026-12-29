@@ -188,7 +188,7 @@ button:not(:disabled, .sheet-backdrop, .tab-handle):active {
   transform: none;
 }
 
-/* "✓ Saved" after a download: both labels share one grid cell, so the
+/* "Saved" after a download: both labels share one grid cell, so the
    button keeps the width of the longer one and nothing around it shifts. */
 .flash-label {
   display: inline-grid;
@@ -196,6 +196,10 @@ button:not(:disabled, .sheet-backdrop, .tab-handle):active {
 
 .flash-label > * {
   grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
 }
 
 .flash-label > [data-hidden] {
@@ -210,6 +214,7 @@ button:not(:disabled, .sheet-backdrop, .tab-handle):active {
 .toggle-check {
   display: inline-block;
   margin-right: 6px;
+  vertical-align: -2px;
   animation: flash-in 200ms ease-out backwards;
 }
 

@@ -54,11 +54,6 @@
   color: var(--on-solid);
 }
 
-.chip-mark {
-  font-family: var(--font-mono);
-  font-size: 11px;
-}
-
 .chip--sections,
 .chip--add {
   background: var(--panel);

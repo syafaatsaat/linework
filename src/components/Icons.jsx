@@ -2,10 +2,11 @@ import { useId } from 'react'
 
 // Inline stroke icons. All decorative: the button around them carries the label.
 
-function Icon({ size = 16, strokeWidth = 2, children }) {
+function Icon({ size = 16, strokeWidth = 2, className, children }) {
   return (
     <svg
       aria-hidden="true"
+      className={className}
       width={size}
       height={size}
       viewBox="0 0 24 24"
@@ -119,6 +120,18 @@ export const ChevronDown = (props) => (
   </Icon>
 )
 
+// The arrow classes nudge it on hover (interaction.css).
+const Arrow = ({ dir, d }) => (
+  <Icon size={14} className={`arrow arrow--${dir}`}>
+    <path d={d} />
+  </Icon>
+)
+
+export const ArrowLeft = () => <Arrow dir="left" d="M20 12H4M10 6l-6 6 6 6" />
+export const ArrowRight = () => <Arrow dir="right" d="M4 12h16M14 6l6 6-6 6" />
+export const ArrowUp = () => <Arrow dir="up" d="M12 20V4M6 10l6-6 6 6" />
+export const ArrowDown = () => <Arrow dir="down" d="M12 4v16M6 14l6 6 6-6" />
+
 export const CloseIcon = (props) => (
   <Icon {...props}>
     <path d="M6 6l12 12M18 6L6 18" />
@@ -128,5 +141,24 @@ export const CloseIcon = (props) => (
 export const CheckIcon = (props) => (
   <Icon {...props}>
     <path d="M5 12.5l4.5 4.5L19 7.5" />
+  </Icon>
+)
+
+export const DotIcon = (props) => (
+  <Icon {...props}>
+    <circle cx="12" cy="12" r="6" fill="currentColor" stroke="none" />
+  </Icon>
+)
+
+export const AlertIcon = (props) => (
+  <Icon {...props}>
+    <path d="M12 4v10M12 20v.01" />
+  </Icon>
+)
+
+// Drag handle: two columns of three dots.
+export const GripIcon = (props) => (
+  <Icon strokeWidth={3.6} {...props}>
+    <path d="M8.5 5v.01M8.5 12v.01M8.5 19v.01M15.5 5v.01M15.5 12v.01M15.5 19v.01" />
   </Icon>
 )

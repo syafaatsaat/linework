@@ -7,7 +7,7 @@
   gap: 6px;
 }
 
-/* The tile is a plain box; the select button fills it and the ⠿ handle sits
+/* The tile is a plain box; the select button fills it and the grip handle sits
    over its top-left corner. */
 .tab {
   position: relative;
@@ -60,6 +60,11 @@
   font-size: 11px;
   white-space: nowrap;
   opacity: 0.85;
+}
+
+.tab-meta .status-mark {
+  margin: 0 -2px;
+  vertical-align: -1.5px;
 }
 
 .tab-label {

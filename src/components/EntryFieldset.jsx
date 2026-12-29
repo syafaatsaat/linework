@@ -1,4 +1,5 @@
 import Field from './Field.jsx'
+import { ArrowDown, ArrowUp } from './Icons.jsx'
 
 // onMove(index, to, event) is passed when the section has more than one
 // entry; it adds Earlier/Later buttons that move this entry by one place.
@@ -27,23 +28,23 @@ export default function EntryFieldset({ sectionKey, type, row, index, count, err
             <div className="entry-move" data-focus-group>
               <button
                 type="button"
-                className="btn-small"
+                className="btn-small btn-with-icon"
                 data-move="earlier"
                 aria-label={`Move entry ${index + 1} earlier`}
                 disabled={index === 0}
                 onClick={(e) => onMove(index, index - 1, e)}
               >
-                <span className="arrow arrow--up" aria-hidden="true">↑</span> Earlier
+                <ArrowUp /> Earlier
               </button>
               <button
                 type="button"
-                className="btn-small"
+                className="btn-small btn-with-icon"
                 data-move="later"
                 aria-label={`Move entry ${index + 1} later`}
                 disabled={index === count - 1}
                 onClick={(e) => onMove(index, index + 1, e)}
               >
-                <span className="arrow arrow--down" aria-hidden="true">↓</span> Later
+                <ArrowDown /> Later
               </button>
             </div>
           )}

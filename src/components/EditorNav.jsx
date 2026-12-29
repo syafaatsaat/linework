@@ -1,4 +1,5 @@
 import { keepFocusInGroup } from '../lib/focus.js'
+import { ArrowLeft, ArrowRight } from './Icons.jsx'
 
 export default function EditorNav({ order, active, sections, onSelect }) {
   const index = order.indexOf(active)
@@ -8,7 +9,7 @@ export default function EditorNav({ order, active, sections, onSelect }) {
     <div className="editor-nav" data-focus-group>
       <button
         type="button"
-        className="btn-outline"
+        className="btn-outline btn-with-icon"
         aria-label="Prev section"
         disabled={index <= 0}
         onClick={(e) => {
@@ -16,14 +17,14 @@ export default function EditorNav({ order, active, sections, onSelect }) {
           keepFocusInGroup(e.currentTarget)
         }}
       >
-        <span className="arrow" aria-hidden="true">←</span> Prev
+        <ArrowLeft /> Prev
       </button>
       <span className="hint on-grid">
         {submitted} / {order.length} submitted
       </span>
       <button
         type="button"
-        className="btn-outline"
+        className="btn-outline btn-with-icon"
         aria-label="Next section"
         disabled={index >= order.length - 1}
         onClick={(e) => {
@@ -31,7 +32,7 @@ export default function EditorNav({ order, active, sections, onSelect }) {
           keepFocusInGroup(e.currentTarget)
         }}
       >
-        Next <span className="arrow" aria-hidden="true">→</span>
+        Next <ArrowRight />
       </button>
     </div>
   )

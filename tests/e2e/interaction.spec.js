@@ -67,7 +67,7 @@ test('DOCX and Back up confirm the download', async ({ page }) => {
   const backup = page.getByRole('button', { name: 'Back up' })
   const width = (await backup.boundingBox()).width
   await Promise.all([page.waitForEvent('download'), backup.click()])
-  await expect(page.getByRole('button', { name: '✓ Saved' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Saved', exact: true })).toBeVisible()
   // Both labels share one cell, so the button doesn't change width.
-  expect((await page.getByRole('button', { name: '✓ Saved' }).boundingBox()).width).toBe(width)
+  expect((await page.getByRole('button', { name: 'Saved', exact: true }).boundingBox()).width).toBe(width)
 })

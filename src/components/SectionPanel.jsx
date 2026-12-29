@@ -5,6 +5,7 @@ import { swapWithTransition } from '../lib/motion.js'
 import { SECTION_TYPES, standardHeading } from '../sections/types.js'
 import EntryFieldset from './EntryFieldset.jsx'
 import Field from './Field.jsx'
+import { ArrowLeft, ArrowRight } from './Icons.jsx'
 import SubmittedSummary from './SubmittedSummary.jsx'
 import SubmitToggle from './SubmitToggle.jsx'
 import ValidationAlert from './ValidationAlert.jsx'
@@ -128,21 +129,21 @@ export default function SectionPanel({ sectionKey, position, count, section, err
           {/* Accessible fallback for dragging the tabs. Position 1 belongs to General. */}
           <button
             type="button"
-            className="btn-quiet"
+            className="btn-quiet btn-with-icon"
             aria-label="Move section earlier on the CV"
             disabled={position <= 2}
             onClick={(e) => move(position - 2, e)}
           >
-            <span className="arrow arrow--left" aria-hidden="true">←</span> Earlier
+            <ArrowLeft /> Earlier
           </button>
           <button
             type="button"
-            className="btn-quiet"
+            className="btn-quiet btn-with-icon"
             aria-label="Move section later on the CV"
             disabled={position >= count}
             onClick={(e) => move(position, e)}
           >
-            Later <span className="arrow arrow--right" aria-hidden="true">→</span>
+            Later <ArrowRight />
           </button>
         </div>
       )}

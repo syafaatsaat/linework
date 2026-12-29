@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { focusAfterRender } from '../lib/focus.js'
 import { SECTION_FORM_ID } from './formIds.js'
+import { CheckIcon } from './Icons.jsx'
 
 // Submit while editing, Edit once submitted. Used in the desktop panel header
 // and the mobile bottom bar (which sits outside the form, hence `form`).
@@ -14,7 +15,7 @@ import { SECTION_FORM_ID } from './formIds.js'
 const CHECK_MS = 1200
 
 // `submits` counts successful submits (cvState). When it goes up, the Edit
-// button that replaces Submit shows a ✓ for a moment. Switching sections
+// button that replaces Submit shows a check for a moment. Switching sections
 // doesn't change it, so arriving at a submitted section shows no check.
 export default function SubmitToggle({ editing, onEdit, submits = 0, className, submitLabel = 'Submit', editLabel = 'Edit' }) {
   const [seen, setSeen] = useState(submits)
@@ -50,8 +51,8 @@ export default function SubmitToggle({ editing, onEdit, submits = 0, className, 
       }}
     >
       {check && (
-        <span className="toggle-check" aria-hidden="true">
-          ✓
+        <span className="toggle-check">
+          <CheckIcon size={14} strokeWidth={2.6} />
         </span>
       )}
       {editLabel}

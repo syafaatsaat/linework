@@ -90,7 +90,7 @@ export default function SectionsSheet({ order, active, onMove, onAdd, onReset, o
       <div className="sheet-footer">
         <ImportButton onImport={onImport} onReadingChange={onReadingChange} hasData={hasData} className="btn-accent-link" label="Import CV" />
         <button type="button" className="btn-accent-link" onClick={backup.run}>
-          <FlashLabel on={backup.done} label="Back up CV" done="✓ Saved" />
+          <FlashLabel on={backup.done} label="Back up CV" check />
         </button>
         <p className="sr-only" role="status">
           {backup.done ? 'Backup saved to your downloads.' : ''}
